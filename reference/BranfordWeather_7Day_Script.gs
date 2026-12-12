@@ -564,7 +564,9 @@ function bw7IconBox_(el, key) {
 }
 function bw7SetIcon_(idx, key, icon, iso) {
   var el = idx[key]; if (!el || !icon) return;
-  var blob = bwPackBlob_(icon, iso, /nighticon$|^bw:ny:/.test(key)), src = idx['bw:src:' + icon]; if (!blob && !src) return;
+  var night = /nighticon$|^bw:ny:/.test(key);
+  // (night spots: the night-shaded library icon, "Night_Rain", when the library has it)
+  var blob = bwPackBlob_(icon, iso, night), src = (night && idx['bw:src:Night_' + icon]) || idx['bw:src:' + icon]; if (!blob && !src) return;
   var asImg = function (x) { return typeof x.asImage === 'function' ? x.asImage() : x; };   // library icons may come back as Image objects
   // copy the icon onto the slide in the old icon's exact spot, then remove the old one.
   // (Replacing the picture's contents in place can leave a broken-image box in Slides.)

@@ -493,7 +493,9 @@ function bwPackBlob_(icon, iso, night) {
 }
 function bw7SetIcon_(idx, key, icon, iso) {
   var el = idx[key]; if (!el || !icon) return;
-  var blob = bwPackBlob_(icon, iso, /nighticon$|^bw:ny:/.test(key)), src = idx['bw:src:' + icon]; if (!blob && !src) return;
+  var night = /nighticon$|^bw:ny:/.test(key);
+  // (night spots: the night-shaded library icon, "Night_Rain", when the library has it)
+  var blob = bwPackBlob_(icon, iso, night), src = (night && idx['bw:src:Night_' + icon]) || idx['bw:src:' + icon]; if (!blob && !src) return;
   var asImg = function (x) { return typeof x.asImage === 'function' ? x.asImage() : x; };   // library icons may come back as Image objects
   // copy the icon onto the slide in the old icon's exact spot, then remove the old one.
   // (Replacing the picture's contents in place can leave a broken-image box in Slides.)
@@ -2694,7 +2696,7 @@ function bwsbIcon_(slide, D, k, lib, x, y, w, h, name, emoji, night) {
   // try the exact icon, then its day/night twin, then the plain version
   var tries = [name, bw7DN_(name, true), bw7DN_(name, false), String(name || '').replace(/_(Day|Night)$/, '')];
   for (var i = 0; i < tries.length; i++) {
-    var blob = bwPackBlob_(tries[i], BWSB_ISO_, night), src = blob ? null : bwsbIconSrc_(lib, tries[i]); if (!blob && !src) continue;
+    var blob = bwPackBlob_(tries[i], BWSB_ISO_, night), src = blob ? null : ((night && bwsbIconSrc_(lib, 'Night_' + tries[i])) || bwsbIconSrc_(lib, tries[i])); if (!blob && !src) continue;
     var img = null, im = null;
     if (blob) { try { im = slide.insertImage(blob); } catch (e) { im = null; } }
     else {
