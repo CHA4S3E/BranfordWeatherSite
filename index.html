@@ -25,6 +25,7 @@
   <nav class="nav-strip" aria-label="Main">
     <ul>
       <li><a href="./" aria-current="page">Home</a></li>
+      <li><a href="discussion/">Discussion</a></li>
       <li><a href="alerts/">Alerts</a></li>
       <li><a href="maps/">Maps</a></li>
       <li><a href="storm-reports/">Storm Reports</a></li>
@@ -34,14 +35,15 @@
   </nav>
   <main id="main">
     <a class="alert-banner" id="alert-banner" href="alerts/" hidden></a>
-    <div class="sample-note" id="sample-note" hidden>Sample data: the live forecast is not connected yet.</div>
     <div class="page-title">
       <h1>Branford Forecast</h1>
       <div class="sub"><span id="updated">Loading…</span></div>
     </div>
-    <section class="card tonight" id="tonight" aria-label="Tonight"></section>
+    <section class="card tonight" id="tonight" aria-label="Tonight" hidden></section>
     <h2 class="section-head">7-Day Forecast <span class="muted">High · Low · Wind</span></h2>
     <ol class="week" id="week" style="list-style:none;padding:0;margin:0"></ol>
+    <p class="nws-note" id="nws-note" hidden>Days marked NWS are not in our latest 7-day yet and come from the National Weather Service (NBM where the NWS forecast does not reach yet). An NWS update tag means the NWS forecast has changed sharply since we posted; tap it to see what changed.</p>
+    <section class="card" id="week-ahead" hidden></section>
   </main>
   <footer class="site-footer">
     <div class="inner">
@@ -52,7 +54,9 @@
   <script>document.querySelector('.yr').textContent = new Date().getFullYear();</script>
   <script src="assets/icons/bwicons.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/sample-forecast.js"></script>
+  <script src="js/bw7-rules.js"></script>
+  <script src="js/nws.js"></script>
+  <script src="js/forecast.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

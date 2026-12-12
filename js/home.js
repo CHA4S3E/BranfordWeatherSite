@@ -1,76 +1,111 @@
-/* Branford Weather: home page (alert banner, tonight, 7-day). */
+/* Branford Weather: home page (tonight, 7-day, the week ahead). */
 (function () {
   'use strict';
-  const tz = BW.config.timeZone;
-  const fmt = (d, o) => d.toLocaleString('en-US', Object.assign({ timeZone: tz }, o));
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const el = BW.el;
 
-  function pill(gust) {
-    const lvl = BW.windLevel(gust);
+  function pill(label, gust) {
+    const lvl = BW.windByLabel(label);
+    if (!lvl) return null;
     const p = el('span', 'pill', lvl.label);
     p.style.background = lvl.color;
-    p.title = 'Gusts up to ' + gust + ' mph';
+    if (gust != null) p.title = 'Gusts up to ' + gust + ' mph';
     return p;
   }
 
-  function icon(name, date, seed) {
+  function icon(name, date, seed, label) {
     const c = document.createElement('canvas');
     c.setAttribute('role', 'img');
-    c.setAttribute('aria-label', name.replace(/-/g, ' '));
-    BWIcons.mount(c, name, { seed, date });
+    c.setAttribute('aria-label', label || BW.iconText(name));
+    if (name) BWIcons.mount(c, name, { seed, date });
     return c;
   }
 
-  function renderAlerts(alerts) {
-    const b = document.getElementById('alert-banner');
-    if (!alerts.length) { b.hidden = true; return; }
-    const a = alerts[0];
-    b.replaceChildren(
-      el('div', 'head', a.event + (alerts.length > 1 ? '  +' + (alerts.length - 1) + ' more' : '')),
-      el('div', 'meta', (a.headline || '') + (a.ends ? ' Until ' + fmt(a.ends, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + '.' : '')),
-    );
-    b.hidden = false;
+  // "NWS update" tag: tap or click to show what changed
+  function nwsTag(d, card) {
+    if (!d.why || !d.why.length) return null;
+    const t = el('button', 'tag', 'NWS update');
+    t.type = 'button';
+    t.setAttribute('aria-expanded', 'false');
+    const box = el('div', 'why', 'The National Weather Service forecast has changed sharply since our 7-day. ' + d.why.join(' · ') + '.');
+    box.hidden = true;
+    t.addEventListener('click', () => { box.hidden = !box.hidden; t.setAttribute('aria-expanded', String(!box.hidden)); });
+    card.append(box);
+    return t;
   }
 
-  function renderTonight(t) {
-    const box = document.getElementById('tonight');
-    const temp = el('div', 'temp', t.low + '°');
+  function renderTonight(f) {
+    const box = document.getElementById('tonight'), d = f.days[0];
+    if (!d || d.low == null || !d.nightIcon) { box.hidden = true; return; }
+    const temp = el('div', 'temp', d.low + '°');
     temp.append(el('span', null, 'Low'));
     const info = el('div');
-    info.append(el('div', 'label', 'Tonight · ' + fmt(t.date, { weekday: 'long' })), temp, pill(t.gust));
-    box.replaceChildren(icon(t.icon, t.date, 1), info, el('p', 'text', t.text));
+    info.append(el('div', 'label', 'Tonight · ' + BW.fmtDay(d.date, { weekday: 'long' })), temp);
+    const p = pill(d.wind, d.gust); if (p) info.append(p);
+    const text = el('p', 'text', BW.iconText(d.nightIcon) + '.');
+    box.replaceChildren(icon(d.nightIcon, BW.nightOf(d.date), 1), info, text);
+    if (d.changed && d.changed.includes('nightIcon')) text.append(' ', nwsTag(d, box));
+    box.hidden = false;
   }
 
-  function renderWeek(days) {
+  function renderWeek(f) {
     const list = document.getElementById('week');
-    list.replaceChildren(...days.map((d, i) => {
-      const li = el('li', 'card day');
-      const name = el('div', 'name', i === 0 ? 'Today' : fmt(d.date, { weekday: 'short' }));
-      name.append(el('span', 'date', fmt(d.date, { month: 'short', day: 'numeric' })));
-      const temps = el('div', 'temps', d.high + '°');
-      temps.append(el('span', 'lo', d.low + '°'));
+    list.replaceChildren(...f.days.map((d, i) => {
+      const li = el('li', 'card day' + (d.src === 'bw' ? '' : ' from-nws'));
+      const name = el('div', 'name', i === 0 ? 'Today' : BW.fmtDay(d.date, { weekday: 'short' }));
+      name.append(el('span', 'date', BW.fmtDay(d.date, { month: 'short', day: 'numeric' })));
+      if (d.src === 'none') {
+        li.append(name, el('div', 'desc', 'Forecast not available right now.'));
+        return li;
+      }
+      const temps = el('div', 'temps', d.high != null ? d.high + '°' : '–');
+      temps.append(el('span', 'lo', d.low != null ? d.low + '°' : '–'));
       const desc = el('div', 'desc');
-      desc.append(el('span', null, d.text));
-      desc.append(pill(d.gust));
-      li.append(name, icon(d.icon, d.date, 10 + i), desc, temps);
+      desc.append(el('span', null, d.summary || BW.iconText(d.dayIcon || d.nightIcon)));
+      const tags = el('span', 'tags');
+      const p = pill(d.wind, d.gust); if (p) tags.append(p);
+      const t = nwsTag(d, li); if (t) tags.append(t);
+      if (d.src === 'nws') {
+        const nbm = d.model && !/^nws/.test(d.model) ? d.model : null;   // past the end of the NWS forecast
+        const s = el('span', 'tag src', nbm || 'NWS');
+        s.title = 'Not in our latest 7-day yet: this day is from ' + (nbm ? 'the ' + (nbm === 'NBM' ? 'National Blend of Models (NBM)' : nbm) + ', since the National Weather Service forecast does not reach it yet.' : 'the National Weather Service forecast.');
+        tags.append(s);
+      }
+      desc.append(tags);
+      const ic = d.dayIcon ? icon(d.dayIcon, new Date(), 10 + i) : icon(d.nightIcon, BW.nightOf(d.date), 10 + i);
+      li.prepend(name, ic, desc, temps);
       return li;
     }));
   }
 
-  async function load() {
-    // TODO: live loader. Port the forecast logic from reference/BranfordWeather_7Day_Script.gs
-    // (NWS forecast + grid gusts, bw7Icon_ wording-to-icon rules, BW_PACKNAME, NBM fill-in) and
-    // return the same shape as BW.sampleForecast().
-    if (BW.config.useSampleData) return BW.sampleForecast();
-    throw new Error('Live forecast not wired yet');
+  function renderPosted(f) {
+    const u = document.getElementById('updated');
+    if (f.current) u.textContent = 'Our 7-day, posted ' + BW.fmtIssued(f.ours.releaseAt);
+    else if (!f.nwsOk) u.textContent = 'Forecast unavailable right now';
+    else u.textContent = 'From the National Weather Service' + (f.ours ? ' until our next 7-day' : '');
   }
 
-  load().then((f) => {
-    document.getElementById('sample-note').hidden = !BW.config.useSampleData;
-    document.getElementById('updated').textContent = 'Updated ' + fmt(f.updated, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    renderAlerts(f.alerts);
-    renderTonight(f.tonight);
-    renderWeek(f.days);
+  function renderWeekAhead(f) {
+    const box = document.getElementById('week-ahead');
+    const o = f.ours;
+    if (!f.current || !o.week) { box.hidden = true; return; }
+    const stats = el('div', 'stats');
+    const stat = (label, val, sub) => { const s = el('div', 'stat'); s.append(el('div', 'k', label), el('div', 'v', val), el('div', 'sub', sub)); return s; };
+    const hs = o.days.filter((d) => d.high != null), ls = o.days.filter((d) => d.low != null);
+    if (hs.length) { const mx = Math.max(...hs.map((d) => d.high)); stats.append(stat('Warmest', mx + '°', BW.fmtDay(hs.find((d) => d.high === mx).date, { weekday: 'long' }))); }
+    if (ls.length) { const mn = Math.min(...ls.map((d) => d.low)); stats.append(stat('Coolest', mn + '°', BW.fmtDay(ls.find((d) => d.low === mn).date, { weekday: 'long' }) + ' night')); }
+    if (o.normals) stats.append(stat('Normal', o.normals.high + '° / ' + o.normals.low + '°', 'High / low this week'));
+    const more = el('a', 'more', 'All forecast discussions');
+    more.href = 'discussion/';
+    box.replaceChildren(el('h2', null, 'The Week Ahead'), ...BW.paragraphs(o.week), stats, more);
+    box.hidden = false;
+  }
+
+  BW.loadForecast().then((f) => {
+    renderPosted(f);
+    renderTonight(f);
+    renderWeek(f);
+    renderWeekAhead(f);
+    document.getElementById('nws-note').hidden = f.days.every((d) => d.src === 'bw');
   }).catch((e) => {
     document.getElementById('week').replaceChildren(el('li', 'card', 'The forecast could not load. ' + e.message));
   });

@@ -14,6 +14,8 @@ function onOpen() {
     .addItem('Open forecast log', 'bw7OpenLog')
     .addSeparator()
     .addItem('Set icon pack folder (moon phases, new icons)…', 'bwIconFolderMenu')
+    .addSeparator()
+    .addItem('Set up website publishing…', 'bwSiteSetupMenu')
     .addToUi();
 }
 
@@ -645,7 +647,115 @@ function bw7Apply(data) {
   }
   // remember what was posted for this locked-in forecast, so reopening the panel shows these (never leftovers from an old slide)
   try { if (data.blind) PropertiesService.getDocumentProperties().setProperty('bw7final', JSON.stringify({ issued: bw7Iso_(new Date()), start: data.start, savedAt: data.blind.savedAt, days: data.days, extra: data.extra || null })); } catch (e) { }
-  return { blank: blank, log: (normMsg ? normMsg + ' ' : '') + logMsg, logUrl: data.log ? bw7LogUrl_() : '' };
+  // send the same forecast to the website (data/forecast.json); never blocks the slide update
+  var siteMsg = '';
+  try { siteMsg = bwSitePublish_(data, idx, posted, NN); } catch (e) { siteMsg = 'Website not updated: ' + e.message; }
+  return { blank: blank, log: (normMsg ? normMsg + ' ' : '') + logMsg + (siteMsg ? ' ' + siteMsg : ''), logUrl: data.log ? bw7LogUrl_() : '' };
+}
+
+// ================================================================ website
+// Every time the 7-day is applied to the slide, the same forecast goes to the website: the script reads the
+// finished slide back (so the site shows exactly what was posted) and saves it as data/forecast.json in the
+// site's GitHub repository. The "Week Ahead" text is also added to data/discussions.json (the forecast
+// discussion archive). GitHub Pages then rebuilds the site, which takes about a minute.
+// Set up once with Branford Weather > Set up website publishing (a GitHub token that can only write to the
+// site repo). The token is kept in this script's properties, never in the code.
+var BW_SITE_REPO = 'CHA4S3E/BranfordWeatherSite', BW_SITE_BRANCH = 'main', BW_SITE_KEEP = 300;   // discussions kept
+
+function bwSiteSetupMenu() {
+  var ui = SlidesApp.getUi(), P = PropertiesService.getScriptProperties(), has = !!P.getProperty('bwSiteToken');
+  var r = ui.prompt('Website publishing',
+    (has ? 'Publishing is set up. Paste a new token to replace it, type OFF to turn publishing off, or Cancel to keep it.\n\n' : '') +
+    'Paste a GitHub fine-grained personal access token with access to only the ' + BW_SITE_REPO +
+    ' repository and the permission "Contents: Read and write".', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var t = r.getResponseText().trim();
+  if (/^off$/i.test(t)) { P.deleteProperty('bwSiteToken'); ui.alert('Website publishing is off.'); return; }
+  if (!t) return;
+  var res = UrlFetchApp.fetch('https://api.github.com/repos/' + BW_SITE_REPO, { headers: bwSiteHeaders_(t), muteHttpExceptions: true });
+  var ok = res.getResponseCode() === 200 && JSON.parse(res.getContentText()).permissions;
+  if (!ok) { ui.alert('That token could not open ' + BW_SITE_REPO + ' (GitHub said ' + res.getResponseCode() + '). Nothing was saved.'); return; }
+  P.setProperty('bwSiteToken', t);
+  ui.alert('Website publishing is on. The next time you apply the 7-day, the website updates too.');
+}
+function bwSiteHeaders_(t) { return { Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; }
+
+// build the site's forecast from the finished slide (pure: no API calls, so it can be tested)
+function bwSiteForecast_(data, slide, normals, issued) {
+  var nws = (data.nws && data.nws.days) || [], days = [];
+  for (var i = 0; i < 7; i++) {
+    var p = slide[i] || {}, f = data.days[i] || {}, n = nws[i] || {};
+    var num = function (v) { return isNaN(v) || v === null || v === '' ? null : Math.round(+v); };
+    var icon = function (v, isDay) { v = v || ''; return v ? bwPackName_(bw7DN_(v, isDay)) : null; };
+    var wind = String(p.wind || f.wind || '').replace(/\s+/g, ' ').trim(), lvl = null;
+    BW7_WIND.forEach(function (w) { if (w[0].toLowerCase() === wind.toLowerCase()) lvl = w[0]; });
+    days.push({ date: bw7AddDays_(data.start, i), high: num(p.high), low: num(p.low),
+      dayIcon: icon(p.dayIcon || f.dayIcon, true), nightIcon: icon(p.nightIcon || f.nightIcon, false),
+      wind: lvl, gust: n.gust === undefined || n.gust === null ? null : Math.round(n.gust),
+      summary: String(p.summary || f.summary || '').trim() });
+  }
+  var cpc = null;
+  if (data.cpc) cpc = { temp: data.cpc.temp || null, precip: data.cpc.precip || null };
+  return { issued: issued, start: data.start, days: days, week: String(slide.week || data.week || '').trim(),
+    normals: normals ? { high: normals.hi, low: normals.lo } : null, cpc: cpc };
+}
+
+function bwSitePublish_(data, idx, posted, normals) {
+  var token = PropertiesService.getScriptProperties().getProperty('bwSiteToken');
+  if (!token) return '';                                  // publishing not set up: say nothing
+  var slide = posted.map(function (p, j) { var o = {}; for (var k in p) o[k] = p[k]; o.summary = bw7Txt_(idx['bw:d' + (j + 1) + ':summary'] || null); return o; });
+  slide.week = idx['bw:week'] ? bw7Txt_(idx['bw:week']) : '';
+  var now = new Date(), issued = bwSiteStamp_(now), release = bwSiteRelease_(data.start, now);
+  var fc = bwSiteForecast_(data, slide, normals, issued);
+  fc.releaseAt = bwSiteStamp_(release);
+  // data/forecast.json keeps the forecast that is live now and the new one, which takes over at its releaseAt
+  var cur = bwSiteGet_(token, 'data/forecast.json'), file = null;
+  try { file = cur ? JSON.parse(cur.text) : null; } catch (e) { file = null; }
+  bwSitePut_(token, 'data/forecast.json', JSON.stringify({ version: 2, forecasts: bwSiteKeep_(file && file.forecasts, fc, now) }, null, 1) + '\n',
+    '7-day forecast for ' + bw7Pretty_(data.start), cur ? cur.sha : null);
+  if (fc.week) {
+    var dc = bwSiteGet_(token, 'data/discussions.json'), list = [];
+    try { list = dc ? JSON.parse(dc.text) : []; } catch (e) { list = []; }
+    // one discussion per 7-day: applying again for the same start date replaces it
+    list = list.filter(function (d) { return !d.sample && d.start !== fc.start; });
+    list.unshift({ issued: issued, releaseAt: fc.releaseAt, start: fc.start, text: fc.week });
+    list.sort(function (a, b) { return (a.releaseAt || a.issued) < (b.releaseAt || b.issued) ? 1 : -1; });
+    bwSitePut_(token, 'data/discussions.json', JSON.stringify(list.slice(0, BW_SITE_KEEP), null, 1) + '\n', 'Forecast discussion for ' + bw7Pretty_(data.start), dc ? dc.sha : null);
+  }
+  return release > now ? 'Website updated: it switches to this forecast at ' + Utilities.formatDate(release, BW7_TZ, "h:mm a 'on' EEEE") + '.'
+    : 'Website updated (live in about a minute).';
+}
+// A 7-day made before BW_SITE_RELEASE_HOUR on its first day (usually the night before) goes live on the site at
+// that hour, when it is posted; one made later goes live right away.
+var BW_SITE_RELEASE_HOUR = 8;
+function bwSiteRelease_(startIso, now) {
+  var at = new Date(Utilities.formatDate(bw7Date_(startIso), BW7_TZ, "yyyy-MM-dd'T'" + ('0' + BW_SITE_RELEASE_HOUR).slice(-2) + ":00:00XXX"));
+  return at > now ? at : now;
+}
+function bwSiteStamp_(d) { return Utilities.formatDate(d, BW7_TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"); }
+// which forecasts to keep in the file: the new one, plus the newest one already live (shown until the new one
+// goes live). Pending ones it replaces, and older ones, are dropped.
+function bwSiteKeep_(old, fc, now) {
+  var live = (old || []).filter(function (f) { return f && f.releaseAt && !f.sample && f.start !== fc.start && new Date(f.releaseAt) <= now; })
+    .sort(function (a, b) { return a.releaseAt < b.releaseAt ? 1 : -1; });
+  return [fc].concat(live.slice(0, 1));
+}
+function bwSiteGet_(token, path) {
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + BW_SITE_REPO + '/contents/' + path + '?ref=' + BW_SITE_BRANCH, { headers: bwSiteHeaders_(token), muteHttpExceptions: true });
+  if (r.getResponseCode() === 404) return null;
+  if (r.getResponseCode() !== 200) throw new Error('GitHub said ' + r.getResponseCode() + ' reading ' + path);
+  var j = JSON.parse(r.getContentText());
+  return { sha: j.sha, text: Utilities.newBlob(Utilities.base64Decode(String(j.content || '').replace(/\s/g, ''))).getDataAsString('UTF-8') };
+}
+function bwSitePut_(token, path, text, message, sha) {
+  if (sha === undefined) { var cur = bwSiteGet_(token, path); sha = cur && cur.sha; }
+  var body = { message: message, branch: BW_SITE_BRANCH, content: Utilities.base64Encode(text, Utilities.Charset.UTF_8) };
+  if (sha) body.sha = sha;
+  var r = UrlFetchApp.fetch('https://api.github.com/repos/' + BW_SITE_REPO + '/contents/' + path,
+    { method: 'put', contentType: 'application/json', headers: bwSiteHeaders_(token), payload: JSON.stringify(body), muteHttpExceptions: true });
+  var c = r.getResponseCode();
+  if (c === 401 || c === 403) throw new Error('GitHub refused the token (' + c + '). Set it up again from the Branford Weather menu.');
+  if (c !== 200 && c !== 201) throw new Error('GitHub said ' + c + ' saving ' + path);
 }
 
 // ================================================================ normal highs and lows
