@@ -34,6 +34,9 @@ BW.overrideRules = {
   // conditions: replaced when the NWS has likely precipitation (no "chance") of a different kind than ours
   // (rain, snow, ice, storms), or when ours has likely precipitation and the NWS has none at all
 };
+// '#RRGGBB' helpers for the wind pills (same math as bw7Tint_ in the script)
+BW.hexAlpha = (h, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',') + ',' + a + ')';
+BW.tint = (h, a) => '#' + [1, 3, 5].map((i) => { const v = parseInt(h.substr(i, 2), 16); return ('0' + Math.round(v + (255 - v) * a).toString(16)).slice(-2); }).join('');
 BW.windByLabel = (label) => BW.windLevels.find((l) => l.label.toLowerCase() === String(label || '').toLowerCase()) || null;
 
 /* ---- dates: forecast dates are 'YYYY-MM-DD' calendar days in Branford ---- */

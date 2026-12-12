@@ -6,8 +6,12 @@
   function pill(label, gust) {
     const lvl = BW.windByLabel(label);
     if (!lvl) return null;
+    // styled like the 7-day graphic (bw7SetWind_): the level color at 24% as the fill, a solid border in
+    // that color, and the text in the color tinted 62% toward white
     const p = el('span', 'pill', lvl.label);
-    p.style.background = lvl.color;
+    p.style.background = BW.hexAlpha(lvl.color, 0.24);
+    p.style.borderColor = lvl.color;
+    p.style.color = BW.tint(lvl.color, 0.62);
     if (gust != null) p.title = 'Gusts up to ' + gust + ' mph';
     return p;
   }
@@ -57,8 +61,13 @@
         li.append(name, el('div', 'desc', 'Forecast not available right now.'));
         return li;
       }
-      const temps = el('div', 'temps', d.high != null ? d.high + '°' : '–');
-      temps.append(el('span', 'lo', d.low != null ? d.low + '°' : '–'));
+      // high on top, then that night's icon beside the low, as on the 7-day graphic
+      const temps = el('div', 'temps');
+      temps.append(el('div', 'hi', d.high != null ? d.high + '°' : '–'));
+      const night = el('div', 'night');
+      if (d.nightIcon && d.dayIcon) night.append(icon(d.nightIcon, BW.nightOf(d.date), 30 + i));
+      night.append(el('span', 'lo', d.low != null ? d.low + '°' : '–'));
+      temps.append(night);
       const desc = el('div', 'desc');
       desc.append(el('span', null, d.summary || BW.iconText(d.dayIcon || d.nightIcon)));
       const tags = el('span', 'tags');

@@ -137,8 +137,8 @@ h1, h2, h3, .head {
 
 /* ---------- Wind level pills ---------- */
 .pill {
-  display: inline-block; padding: 3px 8px; font-family: var(--head); font-weight: 700;
-  text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; color: #0E2142; line-height: 1.3;
+  display: inline-block; padding: 2px 9px; font-family: var(--head); font-weight: 700;
+  font-size: 0.82rem; letter-spacing: 0.02em; line-height: 1.3; border: 1.5px solid transparent;
 }
 
 /* ---------- Home: tonight ---------- */
@@ -159,15 +159,17 @@ h1, h2, h3, .head {
   align-items: center; gap: 4px 12px; padding: 10px 12px;
 }
 .day .name { grid-area: name; }
-.day canvas { grid-area: icon; }
+.day > canvas { grid-area: icon; }
 .day .temps { grid-area: temps; }
 .day .desc { grid-area: desc; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .day .name { font-family: var(--head); font-weight: 700; text-transform: uppercase; font-size: 1.15rem; line-height: 1; }
 .day .date { display: block; font-family: var(--body); font-size: 0.75rem; color: var(--text-2); text-transform: none; margin-top: 3px; font-weight: 600; }
-.day canvas { width: 72px; height: 72px; display: block; }
+.day > canvas { width: 72px; height: 72px; display: block; }
 .day .desc { font-size: 0.88rem; color: var(--text-2); line-height: 1.3; }
 .day .temps { font-family: var(--head); font-weight: 700; font-size: 1.6rem; text-align: right; line-height: 1; white-space: nowrap; }
-.day .temps .lo { color: var(--text-2); font-size: 1.15rem; margin-left: 4px; }
+.day .temps .night { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin-top: 2px; }
+.day .temps .night canvas { width: 40px; height: 40px; }
+.day .temps .lo { color: var(--text-2); font-size: 1.15rem; }
 
 @media (min-width: 900px) {
   .site-header .brand { font-size: 1.9rem; }
@@ -180,9 +182,10 @@ h1, h2, h3, .head {
     grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'name' 'icon' 'temps' 'desc';
     text-align: center; justify-items: center; padding: 14px 8px; gap: 8px;
   }
-  .day canvas { width: 100%; max-width: 110px; height: auto; aspect-ratio: 1; }
+  .day > canvas { width: 100%; max-width: 110px; height: auto; aspect-ratio: 1; }
   .day .temps { text-align: center; }
-  .day .temps .lo { display: block; margin: 4px 0 0; }
+  .day .temps .night { justify-content: flex-end; flex-direction: column; gap: 4px; margin-top: 8px; min-height: 100px; }
+  .day .temps .night canvas { width: 64px; height: 64px; max-width: none; }
   .day .desc { flex-direction: column; justify-content: space-between; align-self: stretch; }
 }
 
