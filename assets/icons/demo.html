@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branford Weather icons</title><style>
+body{margin:0;background:linear-gradient(180deg,#132C5C,#081329);color:#AFC6EC;font:600 14px 'Open Sans',system-ui;padding:24px;min-height:100vh}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.c{background:linear-gradient(180deg,rgba(26,52,100,.9),rgba(14,33,66,.92));border:1px solid rgba(124,196,255,.24);box-shadow:0 12px 28px rgba(0,0,0,.35);padding:10px;text-align:center}
+canvas{width:130px;height:130px;display:block;margin:0 auto 6px}
+</style></head><body><div class="g" id="g"></div><script src="bwicons.js"></script><script>
+BWIcons.names.forEach((n, i) => { const d = document.createElement('div'); d.className = 'c'; const c = document.createElement('canvas'); d.append(c, n); g.append(d); BWIcons.mount(c, n, { seed: 3 + i }); });
+</script></body></html>

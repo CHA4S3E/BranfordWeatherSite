@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maps · Branford Weather</title>
+  <meta name="description" content="Branford Weather alert, ice, snow and forecast maps.">
+  <meta name="theme-color" content="#0E2142">
+  <link rel="icon" type="image/png" href="../assets/logo/branford-weather-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@700&display=swap">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="title-block" href="../">
+        <span class="brand">Branford Weather<small>Branford &amp; the CT Shoreline</small></span>
+      </a>
+      <img class="logo" src="../assets/logo/branford-weather-logo.png" alt="Branford Weather logo" width="400" height="368">
+    </div>
+  </header>
+  <nav class="nav-strip" aria-label="Main">
+    <ul>
+      <li><a href=".././">Home</a></li>
+      <li><a href="../alerts/">Alerts</a></li>
+      <li><a href="../maps/" aria-current="page">Maps</a></li>
+      <li><a href="../storm-reports/">Storm Reports</a></li>
+      <li><a href="../climate/">Climate</a></li>
+      <li><a href="../about/">About</a></li>
+    </ul>
+  </nav>
+  <main id="main">
+    <div class="page-title">
+      <h1>Forecast Maps</h1>
+      <div class="sub">Alerts · Snow · Ice · More</div>
+    </div>
+    <div class="grid two">
+      <section class="card">
+        <h2>Snow maps</h2>
+        <p>Our snowfall forecast maps for upcoming storms.</p>
+      </section>
+      <section class="card">
+        <h2>Ice maps</h2>
+        <p>Ice accumulation forecasts.</p>
+      </section>
+      <section class="card">
+        <h2>Alert maps</h2>
+        <p>Where watches and warnings are in effect.</p>
+      </section>
+      <section class="card">
+        <h2>Other maps</h2>
+        <p>Other forecast maps as we post them.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="inner">
+      <span>&copy; <span class="yr">2027</span> Branford Weather · Branford, Connecticut</span>
+      <span><a href="https://www.facebook.com/BranfordCTWeather">Facebook</a> · <a href="https://www.instagram.com/branfordctweather">Instagram</a> · <a href="https://x.com/BranfordCTWx">X</a></span>
+    </div>
+  </footer>
+  <script>document.querySelector('.yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

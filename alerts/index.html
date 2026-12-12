@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerts · Branford Weather</title>
+  <meta name="description" content="Active National Weather Service alerts for Branford and New Haven County, in plain language.">
+  <meta name="theme-color" content="#0E2142">
+  <link rel="icon" type="image/png" href="../assets/logo/branford-weather-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Oswald:wght@700&display=swap">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="title-block" href="../">
+        <span class="brand">Branford Weather<small>Branford &amp; the CT Shoreline</small></span>
+      </a>
+      <img class="logo" src="../assets/logo/branford-weather-logo.png" alt="Branford Weather logo" width="400" height="368">
+    </div>
+  </header>
+  <nav class="nav-strip" aria-label="Main">
+    <ul>
+      <li><a href=".././">Home</a></li>
+      <li><a href="../alerts/" aria-current="page">Alerts</a></li>
+      <li><a href="../maps/">Maps</a></li>
+      <li><a href="../storm-reports/">Storm Reports</a></li>
+      <li><a href="../climate/">Climate</a></li>
+      <li><a href="../about/">About</a></li>
+    </ul>
+  </nav>
+  <main id="main">
+    <div class="page-title">
+      <h1>Weather Alerts</h1>
+      <div class="sub">Branford &amp; New Haven County</div>
+    </div>
+    <div class="stack">
+      <section class="card">
+        <h2>Active alerts</h2>
+        <p>Active National Weather Service watches, warnings and advisories for Branford and New Haven County will be listed here, in plain language.</p>
+      </section>
+      <section class="card">
+        <h2>No alerts?</h2>
+        <p>When nothing is in effect, this page will say so clearly.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="inner">
+      <span>&copy; <span class="yr">2027</span> Branford Weather · Branford, Connecticut</span>
+      <span><a href="https://www.facebook.com/BranfordCTWeather">Facebook</a> · <a href="https://www.instagram.com/branfordctweather">Instagram</a> · <a href="https://x.com/BranfordCTWx">X</a></span>
+    </div>
+  </footer>
+  <script>document.querySelector('.yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
