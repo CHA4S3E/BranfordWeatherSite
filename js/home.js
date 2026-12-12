@@ -1,4 +1,4 @@
-/* Branford Weather: home page (tonight, 7-day, the week ahead). */
+/* Branford Weather: home page (right now and tonight, the 7-day, the week ahead). */
 (function () {
   'use strict';
   const el = BW.el;
@@ -25,63 +25,108 @@
   }
 
   // "NWS update" tag: tap or click to show what changed
-  function nwsTag(d, card) {
-    if (!d.why || !d.why.length) return null;
+  // (returns [tag, box] to put in place, or [])
+  function nwsTag(d) {
+    if (!d.why || !d.why.length) return [];
     const t = el('button', 'tag', 'NWS update');
     t.type = 'button';
     t.setAttribute('aria-expanded', 'false');
     const box = el('div', 'why', 'The National Weather Service forecast has changed sharply since our 7-day. ' + d.why.join(' · ') + '.');
     box.hidden = true;
     t.addEventListener('click', () => { box.hidden = !box.hidden; t.setAttribute('aria-expanded', String(!box.hidden)); });
-    card.append(box);
-    return t;
+    return [t, box];
   }
 
-  function renderTonight(f) {
-    const box = document.getElementById('tonight'), d = f.days[0];
-    if (!d || d.low == null || !d.nightIcon) { box.hidden = true; return; }
-    const temp = el('div', 'temp', d.low + '°');
+  /* ---- the top bar: right now (latest observation at the closest NWS station) and tonight ---- */
+  const cToF = (c) => (c == null ? null : Math.round(c * 9 / 5 + 32));
+  const kmhToMph = (k) => (k == null ? null : Math.round(k / 1.609344));
+  const compass = (deg) => (deg == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]);
+
+  async function observation() {
+    const st = BW.config.station;
+    const r = await fetch('https://api.weather.gov/stations/' + st.id + '/observations?limit=6', { headers: { Accept: 'application/geo+json' } });
+    if (!r.ok) throw new Error('NWS ' + r.status);
+    // the newest report with a temperature, if it is less than 3 hours old
+    const o = ((await r.json()).features || []).map((x) => x.properties).find((p) => p.temperature && p.temperature.value != null);
+    if (!o || Date.now() - new Date(o.timestamp) > 3 * 36e5) return null;
+    return o;
+  }
+
+  function nowPanel(o) {
+    const temp = cToF(o.temperature.value);
+    const feels = cToF((o.windChill && o.windChill.value) != null ? o.windChill.value : (o.heatIndex && o.heatIndex.value));
+    const text = o.textDescription || '';
+    const isDay = /\/day\//.test(o.icon || '') || (!o.icon && (() => { const h = +BW.now().toLocaleString('en-US', { timeZone: BW.config.timeZone, hour: 'numeric', hour12: false }); return h >= 7 && h < 17; })());
+    const name = text ? BW7.packName(BW7.icon({ shortForecast: text, probabilityOfPrecipitation: { value: 80 } }, isDay)) : null;
+    const box = el('div', 'panel now');
+    box.append(el('div', 'label', 'Right now'));
+    const row = el('div', 'row');
+    if (name) row.append(icon(isDay ? name : BW.nightSlot(name), isDay ? new Date() : BW.nightOf(BW.todayISO()), 2, text));
+    const info = el('div', 'info');
+    info.append(el('div', 'temp', temp + '°'), el('div', 'cond', text || '–'));
+    if (feels != null && Math.abs(feels - temp) >= 2) info.append(el('div', 'meta', 'Feels like ' + feels + '°'));
+    const spd = kmhToMph(o.windSpeed && o.windSpeed.value), gst = kmhToMph(o.windGust && o.windGust.value);
+    info.append(el('div', 'meta', !spd ? 'Wind calm' : 'Wind ' + compass(o.windDirection && o.windDirection.value) + ' ' + spd + ' mph' + (gst ? ', gusts ' + gst : '')));
+    row.append(info);
+    box.append(row, el('div', 'src', BW.config.station.name + ' · ' + new Date(o.timestamp).toLocaleTimeString('en-US', { timeZone: BW.config.timeZone, hour: 'numeric', minute: '2-digit' })));
+    return box;
+  }
+
+  function tonightPanel(d) {
+    if (!d || d.low == null || !d.nightIcon) return null;
+    const box = el('div', 'panel tonight');
+    box.append(el('div', 'label', 'Tonight'));
+    const row = el('div', 'row');
+    row.append(icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 1, BW.iconText(d.nightIcon)));
+    const info = el('div', 'info');
+    const temp = el('div', 'temp lo', d.low + '°');
     temp.append(el('span', null, 'Low'));
-    const info = el('div');
-    info.append(el('div', 'label', 'Tonight · ' + BW.fmtDay(d.date, { weekday: 'long' })), temp);
+    info.append(temp, el('div', 'cond', BW.iconText(d.nightIcon)));
     const p = pill(d.wind, d.gust); if (p) info.append(p);
-    const text = el('p', 'text', BW.iconText(d.nightIcon) + '.');
-    box.replaceChildren(icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 1, BW.iconText(d.nightIcon)), info, text);
-    if (d.changed && d.changed.includes('nightIcon')) text.append(' ', nwsTag(d, box));
-    box.hidden = false;
+    row.append(info);
+    box.append(row);
+    if (d.changed && d.changed.includes('nightIcon')) box.append(...nwsTag(d));
+    return box;
   }
 
+  function renderTop(f) {
+    const bar = document.getElementById('topbar');
+    const tonight = tonightPanel(f.days[0]);
+    const show = (now) => {
+      const parts = [now, tonight].filter(Boolean);
+      if (now) bar.prepend(now); else bar.replaceChildren(...parts);
+      bar.classList.toggle('one', parts.length === 1);
+      bar.hidden = !parts.length;
+    };
+    show(null);
+    observation().then((o) => { if (o) show(nowPanel(o)); }).catch(() => {});
+  }
+
+  /* ---- the 7-day: cards laid out like the 7-day graphic ---- */
   function renderWeek(f) {
     const list = document.getElementById('week');
     list.replaceChildren(...f.days.map((d, i) => {
-      const li = el('li', 'card day' + (d.src === 'bw' ? '' : ' from-nws'));
-      const name = el('div', 'name', i === 0 ? 'Today' : BW.fmtDay(d.date, { weekday: 'short' }));
-      name.append(el('span', 'date', BW.fmtDay(d.date, { month: 'short', day: 'numeric' })));
-      if (d.src === 'none') {
-        li.append(name, el('div', 'desc', 'Forecast not available right now.'));
-        return li;
-      }
-      // high on top, then that night's icon beside the low, as on the 7-day graphic
-      const temps = el('div', 'temps');
-      temps.append(el('div', 'hi', d.high != null ? d.high + '°' : '–'));
+      const li = el('li', 'card day');
+      const head = el('div', 'head');
+      head.append(el('div', 'name', i === 0 ? 'Today' : BW.fmtDay(d.date, { weekday: 'short' })),
+        el('div', 'date', BW.fmtDay(d.date, { month: 'numeric', day: 'numeric' })));
+      li.append(head);
+      if (d.src === 'none') { li.append(el('div', 'sum', 'Forecast not available right now.')); return li; }
+      const body = el('div', 'body');
+      // big day icon and the high; later in the evening, when today has no daytime left, tonight's icon
+      body.append(d.dayIcon ? icon(d.dayIcon, new Date(), 10 + i) : icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 10 + i, BW.iconText(d.nightIcon)));
+      body.append(el('div', 'hi', d.high != null ? d.high + '°' : '–'));
+      // then a line, and that night: icon on the left, "Tonight" and the low on the right
       const night = el('div', 'night');
       if (d.nightIcon && d.dayIcon) night.append(icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 30 + i, BW.iconText(d.nightIcon)));
-      night.append(el('span', 'lo', d.low != null ? d.low + '°' : '–'));
-      temps.append(night);
-      const desc = el('div', 'desc');
-      desc.append(el('span', null, d.summary || BW.iconText(d.dayIcon || d.nightIcon)));
-      const tags = el('span', 'tags');
-      const p = pill(d.wind, d.gust); if (p) tags.append(p);
-      const t = nwsTag(d, li); if (t) tags.append(t);
-      if (d.src === 'nws') {
-        const nbm = d.model && !/^nws/.test(d.model) ? d.model : null;   // past the end of the NWS forecast
-        const s = el('span', 'tag src', nbm || 'NWS');
-        s.title = 'Not in our latest 7-day yet: this day is from ' + (nbm ? 'the ' + (nbm === 'NBM' ? 'National Blend of Models (NBM)' : nbm) + ', since the National Weather Service forecast does not reach it yet.' : 'the National Weather Service forecast.');
-        tags.append(s);
-      }
-      desc.append(tags);
-      const ic = d.dayIcon ? icon(d.dayIcon, new Date(), 10 + i) : icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 10 + i, BW.iconText(d.nightIcon));
-      li.prepend(name, ic, desc, temps);
+      const lo = el('div', 'lo');
+      lo.append(el('span', 'k', 'Tonight'), el('span', 'v', d.low != null ? d.low + '°' : '–'));
+      night.append(lo);
+      body.append(night);
+      const p = pill(d.wind, d.gust); if (p) body.append(p);
+      body.append(el('div', 'sum', d.summary || BW.iconText(d.dayIcon || d.nightIcon)));
+      body.append(...nwsTag(d));
+      li.append(body);
       return li;
     }));
   }
@@ -111,10 +156,10 @@
 
   BW.loadForecast().then((f) => {
     renderPosted(f);
-    renderTonight(f);
+    renderTop(f);
     renderWeek(f);
     renderWeekAhead(f);
-    document.getElementById('nws-note').hidden = f.days.every((d) => d.src === 'bw');
+    document.getElementById('nws-note').hidden = !f.days.some((d) => d.why && d.why.length);
   }).catch((e) => {
     document.getElementById('week').replaceChildren(el('li', 'card', 'The forecast could not load. ' + e.message));
   });

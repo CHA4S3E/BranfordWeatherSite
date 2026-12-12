@@ -67,10 +67,10 @@ pages = {
  '': ('Home', 'Hyperlocal forecasts for Branford, Connecticut and the shoreline: tonight, the 7-day, and active alerts.',
   '''    <a class="alert-banner" id="alert-banner" href="alerts/" hidden></a>
 ''' + title('Branford Forecast', '<span id="updated">Loading…</span>') + '''
-    <section class="card tonight" id="tonight" aria-label="Tonight" hidden></section>
-    <h2 class="section-head">7-Day Forecast <span class="muted">High · Low · Wind</span></h2>
+    <section class="card topbar" id="topbar" aria-label="Right now and tonight" hidden></section>
+    <h2 class="section-head">7-Day Forecast</h2>
     <ol class="week" id="week" style="list-style:none;padding:0;margin:0"></ol>
-    <p class="nws-note" id="nws-note" hidden>Days marked NWS are not in our latest 7-day yet and come from the National Weather Service (NBM where the NWS forecast does not reach yet). An NWS update tag means the NWS forecast has changed sharply since we posted; tap it to see what changed.</p>
+    <p class="nws-note" id="nws-note" hidden>An NWS update tag means the National Weather Service forecast has changed sharply since we posted; tap it to see what changed.</p>
     <section class="card" id="week-ahead" hidden></section>''',
   '  <script src="assets/icons/bwicons.js"></script>\n  <script src="js/config.js"></script>\n  <script src="js/bw7-rules.js"></script>\n  <script src="js/nws.js"></script>\n  <script src="js/forecast.js"></script>\n  <script src="js/home.js"></script>\n'),
  'discussion/': ('Discussion', 'Forecast discussions from Branford Weather: the week ahead in our own words, with an archive of past weeks.',

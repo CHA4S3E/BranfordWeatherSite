@@ -8,6 +8,8 @@ BW.config = {
   timeZone: 'America/New_York',
   nwsPoint: 'https://api.weather.gov/points/41.2795,-72.8151',
   nwsAlerts: 'https://api.weather.gov/alerts/active?point=41.2795,-72.8151',
+  // current conditions: the closest NWS observing station, Tweed-New Haven Airport
+  station: { id: 'KHVN', name: 'Tweed-New Haven' },
   social: {
     facebook: 'https://www.facebook.com/BranfordCTWeather',
     instagram: 'https://www.instagram.com/branfordctweather',
