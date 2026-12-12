@@ -72,7 +72,7 @@ pages = {
     <ol class="week" id="week" style="list-style:none;padding:0;margin:0"></ol>
     <p class="nws-note" id="nws-note" hidden>An NWS update tag means the National Weather Service forecast has changed sharply since we posted; tap it to see what changed.</p>
     <section class="card" id="week-ahead" hidden></section>''',
-  '  <script src="assets/icons/bwicons.js"></script>\n  <script src="js/config.js"></script>\n  <script src="js/bw7-rules.js"></script>\n  <script src="js/nws.js"></script>\n  <script src="js/forecast.js"></script>\n  <script src="js/home.js"></script>\n'),
+  '  <script src="assets/icons/bwicons.js"></script>\n  <script src="js/config.js"></script>\n  <script src="js/bw7-rules.js"></script>\n  <script src="js/nws.js"></script>\n  <script src="js/forecast.js"></script>\n  <script src="js/obs.js"></script>\n  <script src="js/home.js"></script>\n'),
  'discussion/': ('Discussion', 'Forecast discussions from Branford Weather: the week ahead in our own words, with an archive of past weeks.',
   title('Forecast Discussion', 'The week ahead, in our words') + '''
     <div class="stack" id="discussions"><p class="muted">Loading…</p></div>''',

@@ -38,37 +38,22 @@
   }
 
   /* ---- the top bar: right now (latest observation at the closest NWS station) and tonight ---- */
-  const cToF = (c) => (c == null ? null : Math.round(c * 9 / 5 + 32));
-  const kmhToMph = (k) => (k == null ? null : Math.round(k / 1.609344));
   const compass = (deg) => (deg == null ? '' : ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]);
 
-  async function observation() {
-    const st = BW.config.station;
-    const r = await fetch('https://api.weather.gov/stations/' + st.id + '/observations?limit=6', { headers: { Accept: 'application/geo+json' } });
-    if (!r.ok) throw new Error('NWS ' + r.status);
-    // the newest report with a temperature, if it is less than 3 hours old
-    const o = ((await r.json()).features || []).map((x) => x.properties).find((p) => p.temperature && p.temperature.value != null);
-    if (!o || Date.now() - new Date(o.timestamp) > 3 * 36e5) return null;
-    return o;
-  }
-
+  // o: BW.observation() (js/obs.js)
   function nowPanel(o) {
-    const temp = cToF(o.temperature.value);
-    const feels = cToF((o.windChill && o.windChill.value) != null ? o.windChill.value : (o.heatIndex && o.heatIndex.value));
-    const text = o.textDescription || '';
-    const isDay = /\/day\//.test(o.icon || '') || (!o.icon && (() => { const h = +BW.now().toLocaleString('en-US', { timeZone: BW.config.timeZone, hour: 'numeric', hour12: false }); return h >= 7 && h < 17; })());
-    const name = text ? BW7.packName(BW7.icon({ shortForecast: text, probabilityOfPrecipitation: { value: 80 } }, isDay)) : null;
+    const text = o.text || '';
+    const name = text ? BW7.packName(BW7.icon({ shortForecast: text, probabilityOfPrecipitation: { value: 80 } }, o.isDay)) : null;
     const box = el('div', 'panel now');
     box.append(el('div', 'label', 'Right now'));
     const row = el('div', 'row');
-    if (name) row.append(icon(isDay ? name : BW.nightSlot(name), isDay ? new Date() : BW.nightOf(BW.todayISO()), 2, text));
+    if (name) row.append(icon(o.isDay ? name : BW.nightSlot(name), o.isDay ? new Date() : BW.nightOf(BW.todayISO()), 2, text));
     const info = el('div', 'info');
-    info.append(el('div', 'temp', temp + '°'), el('div', 'cond', text || '–'));
-    if (feels != null && Math.abs(feels - temp) >= 2) info.append(el('div', 'meta', 'Feels like ' + feels + '°'));
-    const spd = kmhToMph(o.windSpeed && o.windSpeed.value), gst = kmhToMph(o.windGust && o.windGust.value);
-    info.append(el('div', 'meta', !spd ? 'Wind calm' : 'Wind ' + compass(o.windDirection && o.windDirection.value) + ' ' + spd + ' mph' + (gst ? ', gusts ' + gst : '')));
+    info.append(el('div', 'temp', o.tempF + '°'), el('div', 'cond', text || '–'));
+    if (o.feelsF != null && Math.abs(o.feelsF - o.tempF) >= 2) info.append(el('div', 'meta', 'Feels like ' + o.feelsF + '°'));
+    info.append(el('div', 'meta', !o.windMph ? 'Wind calm' : 'Wind ' + (o.dir == null ? 'variable' : compass(o.dir)) + ' ' + o.windMph + ' mph' + (o.gustMph ? ', gusts ' + o.gustMph : '')));
     row.append(info);
-    box.append(row, el('div', 'src', BW.config.station.name + ' · ' + new Date(o.timestamp).toLocaleTimeString('en-US', { timeZone: BW.config.timeZone, hour: 'numeric', minute: '2-digit' })));
+    box.append(row, el('div', 'src', BW.config.station.name + ' · ' + new Date(o.time).toLocaleTimeString('en-US', { timeZone: BW.config.timeZone, hour: 'numeric', minute: '2-digit' })));
     return box;
   }
 
@@ -100,15 +85,15 @@
     };
     show();
     // Tweed reports about once an hour, plus extra reports when the weather changes quickly,
-    // so check every 5 minutes while the page is open (and right away when it comes back into view)
-    const check = () => observation().then((o) => {
-      const stamp = o ? o.timestamp : null;
+    // so check every 2 minutes while the page is open (and right away when it comes back into view)
+    const check = () => BW.observation().then((o) => {
+      const stamp = o ? o.time + o.src : null;
       if (stamp === shown) return;
       if (nowBox) nowBox.querySelectorAll('canvas').forEach((c) => c.bwIcon && c.bwIcon.stop());   // the old reading's icon
       shown = stamp; nowBox = o ? nowPanel(o) : null; show();
     }).catch(() => {});
     check();
-    setInterval(() => { if (!document.hidden) check(); }, 5 * 60e3);
+    setInterval(() => { if (!document.hidden) check(); }, 2 * 60e3);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
 
