@@ -1,5 +1,5 @@
 /* Branford Weather: shared styles for every page.
-   House rule: no rounded corners, ever. */
+   House rule: square corners by default; wind pills are rounded, as on the graphics. */
 
 :root {
   --royal: #1F5CC8;
@@ -19,6 +19,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+/* the exception: wind pills are fully rounded, as on the graphics */
+.pill { border-radius: 999px !important; }
 
 html { -webkit-text-size-adjust: 100%; background: var(--bg-bottom); }
 body {

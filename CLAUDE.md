@@ -17,7 +17,7 @@ Domain, hosting and framework are not decided yet. Lean toward a simple, fast, m
 
 ## Look and feel (house rules)
 
-- **No rounded corners. Ever.** Every box, card, button, image and pill is square-cornered. This is a firm rule.
+- **Square corners by default.** Boxes, cards, buttons and images are square-cornered. Some things are rounded, as on the graphics: the wind pills are fully rounded. Match the graphics when in doubt.
 - Colors: royal `#1F5CC8`, navy `#0E2142`. Page background is a dark navy gradient (`#132C5C` to `#081329`). Accent sky blue `#7CC4FF`, secondary text `#AFC6EC`.
 - Fonts (Google Fonts): **Oswald** 700, uppercase for headlines and numbers; **Open Sans** for body text.
 - "Design A Navy" signature: a royal title block with a slanted right edge, with a darker navy strip under it, and the logo at top right.
