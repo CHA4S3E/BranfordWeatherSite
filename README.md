@@ -52,7 +52,7 @@ From then on, every *Apply to slide* updates the website too; the panel's messag
 | `alerts/`, `maps/`, `storm-reports/`, `climate/`, `about/` | The other pages (placeholders for now) |
 | `css/site.css` | All styles: colors, fonts, title block, cards, wind pills |
 | `discussion/` | Forecast discussion archive |
-| `data/forecast.json`, `data/discussions.json` | Written by the 7-day Apps Script; don't edit by hand |
+| `data/forecast.json`, `data/discussions.json` | Written by the 7-day Apps Script on `main` (not in the repo until the first 7-day is published); don't edit by hand |
 | `js/config.js` | Location, social links, wind levels, NWS override rules, shared helpers |
 | `js/bw7-rules.js` | Icon, summary and wind rules copied from the Apps Script (generated) |
 | `js/nws.js` | Live NWS forecast days, with the NBM fill-in |

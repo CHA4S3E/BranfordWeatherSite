@@ -40,6 +40,11 @@ Domain, hosting and framework are not decided yet. Lean toward a simple, fast, m
 - Source: the NWS API (`api.weather.gov/points/41.2795,-72.8151` gives the forecast, grid data and hourly URLs). Days past the end of the NWS forecast are filled from the National Blend of Models via Open-Meteo.
 - `reference/BranfordWeather_7Day_Script.gs` is the Google Apps Script that builds our weekly 7-day graphic. It is the source of truth for the forecast logic: how NWS wording maps to an icon (`bw7IconRaw_`, `bw7Icon_`), the library-name-to-icon-name mapping (`BW_PACKNAME`), wind levels, and the NBM fill-in. Port that logic to the site instead of inventing new rules, so the site and the posts agree.
 
+## Hosting and automation
+
+- Hosting: GitHub Pages from `main`. `data/forecast.json` and `data/discussions.json` are written only by the 7-day Apps Script (website publishing); don't edit or commit them by hand.
+- Scheduled jobs: use **cron-job.org** for anything that has to run on a schedule (not GitHub Actions cron or Apps Script triggers).
+
 ## Standing rules
 
 - Never post or publish to Facebook (or any social account) from code or automation.

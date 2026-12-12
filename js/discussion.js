@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const el = BW.el, list = document.getElementById('discussions');
-  BW.getJSON('../data/discussions.json').then((all) => {
+  // no file yet (before the first 7-day is published) means no discussions yet
+  BW.getJSON('../data/discussions.json').catch((e) => { if (/404/.test(e.message)) return []; throw e; }).then((all) => {
     const now = BW.now();
     const live = all.filter((d) => !d.releaseAt || new Date(d.releaseAt) <= now);
     if (!live.length) { list.replaceChildren(el('p', 'card muted', 'No forecast discussions yet. The first one arrives with the next 7-day forecast.')); return; }
