@@ -20,7 +20,7 @@
     const c = document.createElement('canvas');
     c.setAttribute('role', 'img');
     c.setAttribute('aria-label', label || BW.iconText(name));
-    if (name) BWIcons.mount(c, name, { seed, date });
+    if (name) c.bwIcon = BWIcons.mount(c, name, { seed, date });   // (.stop() ends its animation)
     return c;
   }
 
@@ -92,14 +92,24 @@
   function renderTop(f) {
     const bar = document.getElementById('topbar');
     const tonight = tonightPanel(f.days[0]);
-    const show = (now) => {
-      const parts = [now, tonight].filter(Boolean);
-      if (now) bar.prepend(now); else bar.replaceChildren(...parts);
-      bar.classList.toggle('one', parts.length === 1);
-      bar.hidden = !parts.length;
+    let shown = null, nowBox = null;
+    const show = () => {
+      bar.replaceChildren(...[nowBox, tonight].filter(Boolean));
+      bar.classList.toggle('one', bar.children.length === 1);
+      bar.hidden = !bar.children.length;
     };
-    show(null);
-    observation().then((o) => { if (o) show(nowPanel(o)); }).catch(() => {});
+    show();
+    // Tweed reports about once an hour, plus extra reports when the weather changes quickly,
+    // so check every 5 minutes while the page is open (and right away when it comes back into view)
+    const check = () => observation().then((o) => {
+      const stamp = o ? o.timestamp : null;
+      if (stamp === shown) return;
+      if (nowBox) nowBox.querySelectorAll('canvas').forEach((c) => c.bwIcon && c.bwIcon.stop());   // the old reading's icon
+      shown = stamp; nowBox = o ? nowPanel(o) : null; show();
+    }).catch(() => {});
+    check();
+    setInterval(() => { if (!document.hidden) check(); }, 5 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   }
 
   /* ---- the 7-day: cards laid out like the 7-day graphic ---- */
