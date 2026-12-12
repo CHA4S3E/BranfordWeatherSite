@@ -6,12 +6,12 @@
   function pill(label, gust) {
     const lvl = BW.windByLabel(label);
     if (!lvl) return null;
-    // styled like the 7-day graphic (bw7SetWind_): the level color at 24% as the fill, a solid border in
-    // that color, and the text in the color tinted 62% toward white
+    // styled like the graphic's wind pills: the level color at 24% over navy as the fill, a solid border
+    // in that color, and near-white text with a light tint of it
     const p = el('span', 'pill', lvl.label);
     p.style.background = BW.hexAlpha(lvl.color, 0.24);
     p.style.borderColor = lvl.color;
-    p.style.color = BW.tint(lvl.color, 0.62);
+    p.style.color = BW.tint(lvl.color, 0.8);
     if (gust != null) p.title = 'Gusts up to ' + gust + ' mph';
     return p;
   }
@@ -46,7 +46,7 @@
     info.append(el('div', 'label', 'Tonight · ' + BW.fmtDay(d.date, { weekday: 'long' })), temp);
     const p = pill(d.wind, d.gust); if (p) info.append(p);
     const text = el('p', 'text', BW.iconText(d.nightIcon) + '.');
-    box.replaceChildren(icon(d.nightIcon, BW.nightOf(d.date), 1), info, text);
+    box.replaceChildren(icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 1, BW.iconText(d.nightIcon)), info, text);
     if (d.changed && d.changed.includes('nightIcon')) text.append(' ', nwsTag(d, box));
     box.hidden = false;
   }
@@ -65,7 +65,7 @@
       const temps = el('div', 'temps');
       temps.append(el('div', 'hi', d.high != null ? d.high + '°' : '–'));
       const night = el('div', 'night');
-      if (d.nightIcon && d.dayIcon) night.append(icon(d.nightIcon, BW.nightOf(d.date), 30 + i));
+      if (d.nightIcon && d.dayIcon) night.append(icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 30 + i, BW.iconText(d.nightIcon)));
       night.append(el('span', 'lo', d.low != null ? d.low + '°' : '–'));
       temps.append(night);
       const desc = el('div', 'desc');
@@ -80,7 +80,7 @@
         tags.append(s);
       }
       desc.append(tags);
-      const ic = d.dayIcon ? icon(d.dayIcon, new Date(), 10 + i) : icon(d.nightIcon, BW.nightOf(d.date), 10 + i);
+      const ic = d.dayIcon ? icon(d.dayIcon, new Date(), 10 + i) : icon(BW.nightSlot(d.nightIcon), BW.nightOf(d.date), 10 + i, BW.iconText(d.nightIcon));
       li.prepend(name, ic, desc, temps);
       return li;
     }));

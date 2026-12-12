@@ -534,7 +534,7 @@ var BW_PACKNAME = { Sunny: 'clear-day', Clear: 'clear-night', Mostly_Sunny: 'mos
   Mostly_Cloudy: 'mostly-cloudy-day', TStorms_and_Rain: 'tstorms-rain', TStorms_and_Rain_Day: 'tstorms-rain-day', TStorms_and_Rain_Night: 'tstorms-rain-night' };
 function bwPackName_(icon) { return BW_PACKNAME[icon] || icon.toLowerCase().replace(/_/g, '-'); }
 var BW_PACK = null;
-function bwPackBlob_(icon, iso) {
+function bwPackBlob_(icon, iso, night) {
   var id = PropertiesService.getDocumentProperties().getProperty('bwiconfolder'); if (!id) return null;
   try {
     if (!BW_PACK || BW_PACK.id !== id) BW_PACK = { id: id, root: DriveApp.getFolderById(id), dirs: {} };
@@ -545,6 +545,8 @@ function bwPackBlob_(icon, iso) {
     };
     var file = function (path, name) { var d = dir(path); if (!d) return null; var it = d.getFilesByName(name + '.png'); return it.hasNext() ? it.next().getBlob() : null; };
     var name = bwPackName_(icon);
+    // an any-time icon (rain, snow, cloudy...) in a night spot uses its night-shaded twin ("night-rain") when the pack has it
+    if (night && !/-(day|night)$/.test(name)) { var nb = file('static-png-512', 'night-' + name); if (nb) return nb; }
     return (/-night$/.test(name) && iso ? file('moon-phases/' + bwMoonFolder_(iso), name) : null) || file('static-png-512', name);
   } catch (e) { return null; }
 }
@@ -562,7 +564,7 @@ function bw7IconBox_(el, key) {
 }
 function bw7SetIcon_(idx, key, icon, iso) {
   var el = idx[key]; if (!el || !icon) return;
-  var blob = bwPackBlob_(icon, iso), src = idx['bw:src:' + icon]; if (!blob && !src) return;
+  var blob = bwPackBlob_(icon, iso, /nighticon$|^bw:ny:/.test(key)), src = idx['bw:src:' + icon]; if (!blob && !src) return;
   var asImg = function (x) { return typeof x.asImage === 'function' ? x.asImage() : x; };   // library icons may come back as Image objects
   // copy the icon onto the slide in the old icon's exact spot, then remove the old one.
   // (Replacing the picture's contents in place can leave a broken-image box in Slides.)

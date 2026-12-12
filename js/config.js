@@ -37,6 +37,9 @@ BW.overrideRules = {
 // '#RRGGBB' helpers for the wind pills (same math as bw7Tint_ in the script)
 BW.hexAlpha = (h, a) => 'rgba(' + [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)).join(',') + ',' + a + ')';
 BW.tint = (h, a) => '#' + [1, 3, 5].map((i) => { const v = parseInt(h.substr(i, 2), 16); return ('0' + Math.round(v + (255 - v) * a).toString(16)).slice(-2); }).join('');
+// an any-time icon (rain, snow, cloudy...) in a night spot uses its night-shaded twin ('night-rain') when the
+// icon set has one: the same rule as bwPackBlob_ in the 7-day script
+BW.nightSlot = (icon) => (icon && !/-(day|night)$/.test(icon) && window.BWIcons && BWIcons.names.includes('night-' + icon) ? 'night-' + icon : icon);
 BW.windByLabel = (label) => BW.windLevels.find((l) => l.label.toLowerCase() === String(label || '').toLowerCase()) || null;
 
 /* ---- dates: forecast dates are 'YYYY-MM-DD' calendar days in Branford ---- */

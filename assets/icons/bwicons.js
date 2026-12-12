@@ -605,7 +605,10 @@
   }
   for (const [k, kind, tone, th] of [['showers', 'showers', 'grey'], ['rain', 'rain', 'grey'], ['heavy-rain', 'heavy', 'grey'], ['tstorms', null, 'storm', 1], ['tstorms-rain', 'tsrain', 'storm', 1],
     ['flurries', 'flurries', 'grey'], ['snow', 'snow', 'grey'], ['heavy-snow', 'hsnow', 'grey'], ['wintry-mix', 'mix', 'grey'], ['freezing-rain', 'frz', 'grey'], ['sleet', 'sleet', 'grey'], ['blizzard', 'bliz', 'grey']])
-    ICONS[k] = precipIcon(kind, tone, false, th);
+    ICONS[k] = precipIcon(kind, tone, false, th), ICONS['night-' + k] = precipIcon(kind, tone, false, th);   // (night-: the same icon, under night-shaded cloud)
+  // any-time icons at night: the same art with the night cloud shading (no moon, no stars), so a rainy night still reads as night
+  ICONS['night-cloudy'] = (ctx, t) => { cloud(ctx, 164, 92, 0.80, 'nightGrey', t, .7, true); cloud(ctx, 106, 152, 1.10, 'night', t); };
+  ICONS['night-fog'] = (ctx, t) => { cloud(ctx, 128, 88, 1.06, 'night', t); fogBands(ctx, t, [[34, 162, 188], [18, 190, 172], [58, 218, 176]], '196,206,228'); };
 
   // the moon's phase (0 new, .25 first quarter, .5 full, .75 last quarter) on a date
   const moonPhase = (d) => { const p = ((+d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1; return p < 0 ? p + 1 : p; };
@@ -616,7 +619,7 @@
   // still fades out a few pixels inside the edge. Icons in one family (the cloud-and-sky precipitation set, and the
   // cloud-only precipitation set) share one scale, so their clouds are the same size side by side.
   const FAMILY = (n) => ICONS[n] && /^(showers|rain|tstorms|tstorms-rain|flurries|snow|wintry-mix|sleet)-(day|night)$/.test(n) ? 'sky'
-    : /^(showers|rain|heavy-rain|tstorms|tstorms-rain|flurries|snow|heavy-snow|wintry-mix|freezing-rain|sleet|blizzard)$/.test(n) ? 'any' : n;
+    : /^(night-)?(showers|rain|heavy-rain|tstorms|tstorms-rain|flurries|snow|heavy-snow|wintry-mix|freezing-rain|sleet|blizzard)$/.test(n) ? 'any' : /^night-(cloudy|fog)$/.test(n) ? n.slice(6) : n;
   const TARGET = .84, TALL = .95, MARGIN = 3, MAXS = 1.15, fits = new Map(), boxes = new Map();
   function measure(name) {
     if (boxes.has(name)) return boxes.get(name);
