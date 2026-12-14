@@ -2,13 +2,13 @@
  "version": 2,
  "forecasts": [
   {
-   "issued": "2026-12-14T10:32:57-05:00",
+   "issued": "2026-12-14T10:33:21-05:00",
    "start": "2026-12-14",
    "days": [
     {
      "date": "2026-12-14",
      "high": 62,
-     "low": 46,
+     "low": 53,
      "dayIcon": "rain",
      "nightIcon": "rain",
      "wind": "Strong Winds",
@@ -83,15 +83,15 @@
    },
    "cpc": {
     "temp": {
-     "cat": "above",
-     "prob": 40
+     "prob": 40,
+     "cat": "above"
     },
     "precip": {
      "prob": 33,
      "cat": "near"
     }
    },
-   "releaseAt": "2026-12-14T10:32:57-05:00"
+   "releaseAt": "2026-12-14T10:33:21-05:00"
   }
  ]
 }
