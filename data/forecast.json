@@ -1,0 +1,97 @@
+{
+ "version": 2,
+ "forecasts": [
+  {
+   "issued": "2026-12-14T00:36:41-05:00",
+   "start": "2026-12-14",
+   "days": [
+    {
+     "date": "2026-12-14",
+     "high": 62,
+     "low": 46,
+     "dayIcon": "rain",
+     "nightIcon": "rain",
+     "wind": "Strong Winds",
+     "gust": 49,
+     "summary": "Rain."
+    },
+    {
+     "date": "2026-12-15",
+     "high": 62,
+     "low": 43,
+     "dayIcon": "rain",
+     "nightIcon": "rain",
+     "wind": "Moderate Winds",
+     "gust": 25,
+     "summary": "Light rain."
+    },
+    {
+     "date": "2026-12-16",
+     "high": 49,
+     "low": 29,
+     "dayIcon": "rain-day",
+     "nightIcon": "clear-night",
+     "wind": "Moderate Winds",
+     "gust": 28,
+     "summary": "Light rain likely."
+    },
+    {
+     "date": "2026-12-17",
+     "high": 45,
+     "low": 32,
+     "dayIcon": "clear-day",
+     "nightIcon": "wintry-mix-night",
+     "wind": "Small Breeze",
+     "gust": 12,
+     "summary": "Mostly sunny, chance for wintery mix at night."
+    },
+    {
+     "date": "2026-12-18",
+     "high": 45,
+     "low": 30,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Small Breeze",
+     "gust": 16,
+     "summary": "Mostly sunny."
+    },
+    {
+     "date": "2026-12-19",
+     "high": 45,
+     "low": 30,
+     "dayIcon": "clear-day",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Small Breeze",
+     "gust": 15,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-20",
+     "high": 47,
+     "low": 35,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Moderate Breeze",
+     "gust": 17,
+     "summary": "Mostly sunny."
+    }
+   ],
+   "week": "Rain early this week, followed by temperatures slightly above average.",
+   "normals": {
+    "high": 43,
+    "low": 29
+   },
+   "cpc": {
+    "temp": {
+     "cat": "above",
+     "prob": 40
+    },
+    "precip": {
+     "cat": "near",
+     "prob": 33
+    }
+   },
+   "releaseAt": "2026-12-14T08:00:00-05:00"
+  }
+ ]
+}
