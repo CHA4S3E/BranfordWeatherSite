@@ -181,6 +181,35 @@ function bw7Get_(url) {
   }
   return null;
 }
+// the forecast exactly as forecast.weather.gov shows it (its JSON feed), shaped like NWS API periods
+function bw7Web_() {
+  var r = UrlFetchApp.fetch('https://forecast.weather.gov/MapClick.php?lat=' + BW7.lat + '&lon=' + BW7.lon + '&FcstType=json', { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return null;
+  var j = JSON.parse(r.getContentText()), t = j.time, d = j.data; if (!t || !d || !t.startPeriodName) return null;
+  // issue time: "creationDateLocal" ("13 Dec 23:53 pm EST") is the website's own update time
+  // (the hour can come as 24-hour "23:53 pm" or 12-hour "11:53 pm": both read right)
+  var issued = 0, m = /(\d+) (\w{3}) (\d+):(\d+)\s*(am|pm)?.*?(E[SD]T)/i.exec(j.creationDateLocal || '');
+  if (m) {
+    var mon = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3, now = new Date(), y = now.getUTCFullYear(), hr = +m[3];
+    if (/pm/i.test(m[5] || '') && hr < 12) hr += 12; if (/am/i.test(m[5] || '') && hr === 12) hr = 0;
+    if (mon > now.getUTCMonth() + 1) y--;
+    issued = Date.UTC(y, mon, +m[1], hr + (m[6] === 'EDT' ? 4 : 5), +m[4]);
+  }
+  if (!issued) issued = new Date(j.creationDate || 0).getTime();
+  var periods = t.startPeriodName.map(function (name, i) {
+    var txt = d.text[i] || '', w = /wind (?:around |between )?(\d+)(?: (?:to|and) (\d+))? mph/i.exec(txt), pop = d.pop[i] === null || d.pop[i] === '' ? null : +d.pop[i];
+    return { name: name, startTime: t.startValidTime[i], isDaytime: /^High/i.test(t.tempLabel[i]), temperature: +d.temperature[i],
+      shortForecast: d.weather[i] || '', detailedForecast: txt, probabilityOfPrecipitation: { value: pop },
+      windSpeed: w ? w[1] + (w[2] ? ' to ' + w[2] : '') + ' mph' : '' };
+  });
+  return { issued: issued, periods: periods };
+}
+// the forecast day a period belongs to: an "Overnight" period that starts after midnight is still the night before
+function bw7PerDate_(p) {
+  var st = String(p.startTime), d = st.substr(0, 10), h = +st.substr(11, 2);
+  return (!p.isDaytime && h < 6) ? bw7AddDays_(d, -1) : d;
+}
+function bw7When_(ms) { return ms ? Utilities.formatDate(new Date(ms), 'America/New_York', 'EEE h:mm a') : 'unknown time'; }
 function bw7Points_() {
   var props = PropertiesService.getScriptProperties(), k = 'pt7b:' + BW7.lat + ',' + BW7.lon, v = props.getProperty(k);
   if (v) return JSON.parse(v);
@@ -189,13 +218,22 @@ function bw7Points_() {
   var o = { fc: g.properties.forecast, grid: g.properties.forecastGridData, hourly: g.properties.forecastHourly }; props.setProperty(k, JSON.stringify(o)); return o;
 }
 function bw7Nws(startIso, extraLabel) {
-  var pts = bw7Points_(), fc = bw7Get_(pts.fc), grid = bw7Get_(pts.grid), notes = [];
-  if (!fc) throw new Error('The NWS forecast did not load. Try again in a minute.');
+  var pts = bw7Points_(), fc = bw7Get_(pts.fc), grid = bw7Get_(pts.grid), notes = [], web = null;
+  try { web = bw7Web_(); } catch (e) { web = null; }
+  if (!fc && !web) throw new Error('The NWS forecast did not load. Try again in a minute.');
   if (!grid) notes.push('Hourly gust data did not load; wind levels estimated from the text forecast.');
-  var per = fc.properties.periods, days = [];
+  // The NWS website and the API are fed separately, and the API can lag an update by an hour or more.
+  // Use whichever copy was issued last, so the sidebar always matches forecast.weather.gov.
+  var apiT = fc ? new Date(fc.properties.updateTime || fc.properties.updated || 0).getTime() : 0, per, issued;
+  if (web && (!fc || web.issued > apiT + 60000)) {
+    per = web.periods; issued = web.issued;
+    if (fc) notes.push('Using the NWS website forecast issued ' + bw7When_(web.issued) + '. The NWS API was still on the ' + bw7When_(apiT) + ' forecast.');
+  } else { per = fc.properties.periods; issued = apiT; }
+  notes.unshift('NWS forecast issued ' + bw7When_(issued) + '.');
+  var days = [];
   for (var i = 0; i < 7; i++) {
     var iso = bw7AddDays_(startIso, i), D = null, N = null;
-    per.forEach(function (p) { if (String(p.startTime).substr(0, 10) === iso) { if (p.isDaytime) D = D || p; else N = N || p; } });
+    per.forEach(function (p) { if (bw7PerDate_(p) === iso) { if (p.isDaytime) D = D || p; else N = N || p; } });
     var o = { date: iso };
     if (D) { o.high = D.temperature; o.dayIcon = bw7Icon_(D, true); }
     if (N) { o.low = N.temperature; o.nightIcon = bw7Icon_(N, false); }
@@ -233,7 +271,7 @@ function bw7Nws(startIso, extraLabel) {
   var cpc = null; try { cpc = bw7Cpc_(); } catch (e) { notes.push('The CPC 6–10 day outlook did not load, so those boxes were left as they were.'); }
   if (cpc && cpc.temp.issued && (Date.now() - cpc.temp.issued) > 2 * 86400000) notes.push('Heads up: the CPC 6–10 day outlook online is from ' + Utilities.formatDate(new Date(cpc.temp.issued), 'UTC', 'MMM d') + ' and hasn’t been updated since.');
   var extra = null; if (extraLabel) { try { extra = bw7Extra_(startIso, extraLabel, pts, grid, notes); } catch (e) { notes.push('Could not fill the ' + extraLabel + ' box.'); } }
-  return { days: days, cpc: cpc, extra: extra, notes: notes, updated: fc.properties.updateTime || fc.properties.updated || '' };
+  return { days: days, cpc: cpc, extra: extra, notes: notes, updated: issued ? new Date(issued).toISOString() : '' };
 }
 
 // ---------------------------------------------------------------- NBM fill-in for days past the NWS forecast
@@ -294,7 +332,8 @@ function bw7Icon_(p, isDay) { return bw7DN_(bw7IconRaw_(p, isDay), isDay); }
 function bw7IconRaw_(p, isDay) {
   var s = String(p.shortForecast || '').toLowerCase(), pop = (p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value) || 0;
   var parts = s.split(' then '), wet = null, broken = false;
-  parts.forEach(function (x) { if (/rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/.test(x)) { if (!wet) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });
+  var WET = /rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/, MAYBE = /chance|slight|isolated|scattered|patchy/;
+  parts.forEach(function (x) { if (WET.test(x)) { if (!wet || (MAYBE.test(wet) && !MAYBE.test(x))) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });   // "slight chance rain then rain" goes by "rain"
   var v = isDay ? '_Day' : '_Night';
   if (wet) {
     var light = /chance|slight|isolated|scattered|patchy/.test(wet) || pop < 50 || broken, sfx = light ? v : '';

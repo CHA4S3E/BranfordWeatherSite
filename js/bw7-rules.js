@@ -41,11 +41,17 @@ function bw7GustDay_(grid, iso) {   // highest gust (mph) from 6 AM that day to 
   });
   return best === null ? null : Math.round(best);
 }
+// the forecast day a period belongs to: an "Overnight" period that starts after midnight is still the night before
+function bw7PerDate_(p) {
+  var st = String(p.startTime), d = st.substr(0, 10), h = +st.substr(11, 2);
+  return (!p.isDaytime && h < 6) ? bw7AddDays_(d, -1) : d;
+}
 function bw7Icon_(p, isDay) { return bw7DN_(bw7IconRaw_(p, isDay), isDay); }
 function bw7IconRaw_(p, isDay) {
   var s = String(p.shortForecast || '').toLowerCase(), pop = (p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value) || 0;
   var parts = s.split(' then '), wet = null, broken = false;
-  parts.forEach(function (x) { if (/rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/.test(x)) { if (!wet) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });
+  var WET = /rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/, MAYBE = /chance|slight|isolated|scattered|patchy/;
+  parts.forEach(function (x) { if (WET.test(x)) { if (!wet || (MAYBE.test(wet) && !MAYBE.test(x))) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });   // "slight chance rain then rain" goes by "rain"
   var v = isDay ? '_Day' : '_Night';
   if (wet) {
     var light = /chance|slight|isolated|scattered|patchy/.test(wet) || pop < 50 || broken, sfx = light ? v : '';
@@ -115,5 +121,5 @@ function bw7NbmPeriod_(h, iso, isDay) {   // day = 7 AM-7 PM, night = 7 PM-7 AM 
 }
 
   window.BW7 = { TZ: BW7_TZ, WIND: BW7_WIND, PRECIP: BW7_PRECIP, date: bw7Date_, iso: bw7Iso_, addDays: bw7AddDays_, packName: bwPackName_,
-    dn: bw7DN_, icon: bw7Icon_, summary: bw7Summary_, phrase: bw7Phrase_, windLevel: bw7WindLevel_, gustDay: bw7GustDay_, nbmPeriod: bw7NbmPeriod_ };
+    dn: bw7DN_, perDate: bw7PerDate_, icon: bw7Icon_, summary: bw7Summary_, phrase: bw7Phrase_, windLevel: bw7WindLevel_, gustDay: bw7GustDay_, nbmPeriod: bw7NbmPeriod_ };
 })();

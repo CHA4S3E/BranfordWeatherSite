@@ -66,7 +66,7 @@
     const miss = [];
     dates.forEach((iso) => {
       let D = null, N = null;
-      per.forEach((p) => { if (String(p.startTime).substr(0, 10) === iso) { if (p.isDaytime) D = D || p; else N = N || p; } });
+      per.forEach((p) => { if (BW7.perDate(p) === iso) { if (p.isDaytime) D = D || p; else N = N || p; } });
       if (D || N) out.days[iso] = Object.assign(dayFrom(iso, D, N, grid), { hasDay: !!D, hasNight: !!N, nwsDay: !!D, nwsNight: !!N });
       if (!D || !N) miss.push(iso);
     });
