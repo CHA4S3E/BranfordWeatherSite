@@ -2,6 +2,98 @@
  "version": 2,
  "forecasts": [
   {
+   "issued": "2026-12-17T22:37:01-05:00",
+   "start": "2026-12-18",
+   "days": [
+    {
+     "date": "2026-12-18",
+     "high": 46,
+     "low": 28,
+     "dayIcon": "clear-day",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Small Breeze",
+     "gust": 10,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-19",
+     "high": 41,
+     "low": 24,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Small Breeze",
+     "gust": 10,
+     "summary": "Mostly Sunny."
+    },
+    {
+     "date": "2026-12-20",
+     "high": 43,
+     "low": 32,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Moderate Breeze",
+     "gust": 18,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-21",
+     "high": 48,
+     "low": 31,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 20,
+     "summary": "Mostly Sunny."
+    },
+    {
+     "date": "2026-12-22",
+     "high": 52,
+     "low": 41,
+     "dayIcon": "partly-cloudy-day",
+     "nightIcon": "mostly-cloudy-night",
+     "wind": "Small Breeze",
+     "gust": 12,
+     "summary": "Partly cloudy."
+    },
+    {
+     "date": "2026-12-23",
+     "high": 61,
+     "low": 52,
+     "dayIcon": "rain-day",
+     "nightIcon": "rain",
+     "wind": "Moderate Winds",
+     "gust": 31,
+     "summary": "Mostly cloudy, with chance of rain."
+    },
+    {
+     "date": "2026-12-24",
+     "high": 64,
+     "low": 44,
+     "dayIcon": "rain",
+     "nightIcon": "rain",
+     "wind": "Moderate Winds",
+     "gust": 31,
+     "summary": "Rain and Wind possible, stay tuned."
+    }
+   ],
+   "week": "Above average temperatures continue, watching for a potential Christmas Eve storm, stay tuned.",
+   "normals": {
+    "high": 42,
+    "low": 28
+   },
+   "cpc": {
+    "temp": {
+     "prob": 80,
+     "cat": "above"
+    },
+    "precip": {
+     "prob": 60,
+     "cat": "above"
+    }
+   },
+   "releaseAt": "2026-12-18T08:00:00-05:00"
+  },
+  {
    "issued": "2026-12-14T10:33:21-05:00",
    "start": "2026-12-14",
    "days": [
