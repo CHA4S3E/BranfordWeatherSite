@@ -352,7 +352,8 @@ function bw7Icon_(p, isDay) { return bw7DN_(bw7IconRaw_(p, isDay), isDay); }
 function bw7IconRaw_(p, isDay) {
   var s = String(p.shortForecast || '').toLowerCase(), pop = (p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value) || 0;
   var parts = s.split(' then '), wet = null, broken = false;
-  parts.forEach(function (x) { if (/rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/.test(x)) { if (!wet) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });
+  var WET = /rain|shower|drizzle|snow|flurr|sleet|thunder|t-storm|freezing|ice|blizzard|hurricane|tropical/, MAYBE = /chance|slight|isolated|scattered|patchy/;
+  parts.forEach(function (x) { if (WET.test(x)) { if (!wet || (MAYBE.test(wet) && !MAYBE.test(x))) wet = x; } else if (/sunny|clear|partly/.test(x)) broken = true; });   // "slight chance rain then rain" goes by "rain"
   var v = isDay ? '_Day' : '_Night';
   if (wet) {
     var light = /chance|slight|isolated|scattered|patchy/.test(wet) || pop < 50 || broken, sfx = light ? v : '';
