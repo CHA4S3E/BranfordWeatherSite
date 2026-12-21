@@ -685,8 +685,12 @@ function bw7Apply(data) {
   PropertiesService.getDocumentProperties().setProperty('bw7log', data.log ? 'on' : 'off');
   var logMsg = '';
   if (data.log) {
-    try { bw7LogRows_(data, posted); logMsg = 'Saved to the forecast log.'; var sc = bw7Score_(); if (sc.scored) logMsg += ' Scored ' + sc.scored + ' past day' + (sc.scored === 1 ? '' : 's') + '.'; }
-    catch (e) { logMsg = 'Log not saved: ' + e.message; }
+    var saved = false;
+    try { bw7LogRows_(data, posted); saved = true; logMsg = 'Saved to the forecast log.'; } catch (e) { logMsg = 'Log not saved: ' + e.message; }
+    // scoring past days needs Tweed's observations; if they can't be fetched now, the forecast is still saved
+    // and those days get scored the next time (or with Branford Weather > Score past forecasts)
+    if (saved) try { var sc = bw7Score_(); if (sc.scored) logMsg += ' Scored ' + sc.scored + ' past day' + (sc.scored === 1 ? '' : 's') + '.'; }
+    catch (e) { logMsg += ' Past days weren\u2019t scored this time (Tweed\u2019s observations didn\u2019t load); they\u2019ll be scored next time.'; }
   }
   // remember what was posted for this locked-in forecast, so reopening the panel shows these (never leftovers from an old slide)
   try { if (data.blind) PropertiesService.getDocumentProperties().setProperty('bw7final', JSON.stringify({ issued: bw7Iso_(new Date()), start: data.start, savedAt: data.blind.savedAt, days: data.days, extra: data.extra || null })); } catch (e) { }
@@ -975,18 +979,40 @@ function bw7LogRows_(data, posted) {
     else { lg.appendRow(row.concat(['', '', '', '', '', '', '', '', '', '', key], b, ['', '', '', blind ? (blind.models || []).join(', ') : ''])); keys.push(key); }
   });
 }
-// observed high (7 AM-7 PM), low (7 PM-8 AM next morning), precip (7 AM-7 AM) at Tweed from the Iowa Environmental Mesonet
+// observed high (7 AM-7 PM), low (7 PM-8 AM next morning), precip (7 AM-7 AM) at Tweed from the Iowa Environmental Mesonet,
+// tried a few times; if it can't be reached, Tweed's temperatures from the NWS (its hourly rainfall is often missing, so a
+// rain total from it could call a wet day dry: rain is left unscored for those days instead)
 function bw7Obs_(isoFrom, isoTo) {
   var a = bw7Date_(isoFrom), b = new Date(bw7Date_(isoTo).getTime() + 2 * 86400000);
   var url = 'https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=HVN&data=tmpf&data=p01i' +
     '&year1=' + a.getFullYear() + '&month1=' + (a.getMonth() + 1) + '&day1=' + a.getDate() + '&year2=' + b.getFullYear() + '&month2=' + (b.getMonth() + 1) + '&day2=' + b.getDate() +
     '&tz=America%2FNew_York&format=onlycomma&latlon=no&missing=M&trace=T&direct=no&report_type=3';
-  var txt = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText(), rows = [];
-  txt.split('\n').slice(1).forEach(function (l) {
-    var t = l.split(','); if (t.length < 4) return;
-    rows.push({ d: t[1].substr(0, 10), h: +t[1].substr(11, 2) + (+t[1].substr(14, 2)) / 60, t: t[2] === 'M' ? null : +t[2], p: t[3] === 'M' ? null : (t[3] === 'T' ? 0.0001 : +t[3]) });
+  for (var tr = 0; tr < 3; tr++) {
+    try {
+      var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (r.getResponseCode() === 200) {
+        var rows = [];
+        r.getContentText().split('\n').slice(1).forEach(function (l) {
+          var t = l.split(','); if (t.length < 4) return;
+          rows.push({ d: t[1].substr(0, 10), h: +t[1].substr(11, 2) + (+t[1].substr(14, 2)) / 60, t: t[2] === 'M' ? null : +t[2], p: t[3] === 'M' ? null : (t[3] === 'T' ? 0.0001 : +t[3]) });
+        });
+        if (rows.length) return rows;
+      }
+    } catch (e) { }
+    Utilities.sleep(2000 * (tr + 1));
+  }
+  return bw7ObsNws_(a, b);
+}
+function bw7ObsNws_(a, b) {
+  var url = 'https://api.weather.gov/stations/KHVN/observations?start=' + encodeURIComponent(Utilities.formatDate(a, 'UTC', "yyyy-MM-dd'T'00:00:00'Z'")) +
+    '&end=' + encodeURIComponent(Utilities.formatDate(new Date(Math.min(b.getTime(), Date.now() - 60000)), 'UTC', "yyyy-MM-dd'T'HH:mm:ss'Z'"));
+  var j = bw7Get_(url);
+  if (!j || !j.features) throw new Error('Tweed observations did not load (Iowa Mesonet and NWS)');
+  return j.features.map(function (f) {
+    var p = f.properties || {}, d = new Date(p.timestamp), tc = p.temperature && p.temperature.value;
+    return { d: Utilities.formatDate(d, BW7_TZ, 'yyyy-MM-dd'), h: +Utilities.formatDate(d, BW7_TZ, 'H') + (+Utilities.formatDate(d, BW7_TZ, 'm')) / 60,
+      t: tc === null || tc === undefined ? null : tc * 9 / 5 + 32, p: null };
   });
-  return rows;
 }
 function bw7Score_() {
   var ss = bw7Sheet_(false); if (!ss) return { scored: 0 };
