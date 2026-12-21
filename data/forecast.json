@@ -2,6 +2,98 @@
  "version": 2,
  "forecasts": [
   {
+   "issued": "2026-12-21T11:09:23-05:00",
+   "start": "2026-12-21",
+   "days": [
+    {
+     "date": "2026-12-21",
+     "high": 50,
+     "low": 30,
+     "dayIcon": "clear-day",
+     "nightIcon": "clear-night",
+     "wind": "Moderate Winds",
+     "gust": 29,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-22",
+     "high": 46,
+     "low": 33,
+     "dayIcon": "clear-day",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Small Breeze",
+     "gust": 9,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-23",
+     "high": 59,
+     "low": 54,
+     "dayIcon": "rain",
+     "nightIcon": "rain",
+     "wind": "Moderate Winds",
+     "gust": 35,
+     "summary": "Rain."
+    },
+    {
+     "date": "2026-12-24",
+     "high": 63,
+     "low": 41,
+     "dayIcon": "heavy-rain",
+     "nightIcon": "rain",
+     "wind": "Strong Winds",
+     "gust": 43,
+     "summary": "Rain and Windy."
+    },
+    {
+     "date": "2026-12-25",
+     "high": 48,
+     "low": 32,
+     "dayIcon": "rain",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Moderate Winds",
+     "gust": 26,
+     "summary": "Rain."
+    },
+    {
+     "date": "2026-12-26",
+     "high": 47,
+     "low": 34,
+     "dayIcon": "clear-day",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Moderate Breeze",
+     "gust": 21,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2026-12-27",
+     "high": 48,
+     "low": 35,
+     "dayIcon": "partly-cloudy-day",
+     "nightIcon": "showers-night",
+     "wind": "Moderate Breeze",
+     "gust": 22,
+     "summary": "Partly cloudy with a chance of showers overnight."
+    }
+   ],
+   "week": "Our above average temperature stretch continues, watching early next week for a potential system.",
+   "normals": {
+    "high": 41,
+    "low": 27
+   },
+   "cpc": {
+    "temp": {
+     "prob": 60,
+     "cat": "above"
+    },
+    "precip": {
+     "prob": 33,
+     "cat": "above"
+    }
+   },
+   "releaseAt": "2026-12-21T11:09:23-05:00"
+  },
+  {
    "issued": "2026-12-17T22:37:01-05:00",
    "start": "2026-12-18",
    "days": [
@@ -92,98 +184,6 @@
     }
    },
    "releaseAt": "2026-12-18T08:00:00-05:00"
-  },
-  {
-   "issued": "2026-12-14T10:33:21-05:00",
-   "start": "2026-12-14",
-   "days": [
-    {
-     "date": "2026-12-14",
-     "high": 62,
-     "low": 53,
-     "dayIcon": "rain",
-     "nightIcon": "rain",
-     "wind": "Strong Winds",
-     "gust": 46,
-     "summary": "Rain."
-    },
-    {
-     "date": "2026-12-15",
-     "high": 62,
-     "low": 43,
-     "dayIcon": "rain",
-     "nightIcon": "rain",
-     "wind": "Moderate Winds",
-     "gust": 25,
-     "summary": "Light rain."
-    },
-    {
-     "date": "2026-12-16",
-     "high": 49,
-     "low": 29,
-     "dayIcon": "rain-day",
-     "nightIcon": "clear-night",
-     "wind": "Moderate Winds",
-     "gust": 28,
-     "summary": "Light rain likely."
-    },
-    {
-     "date": "2026-12-17",
-     "high": 45,
-     "low": 32,
-     "dayIcon": "clear-day",
-     "nightIcon": "showers",
-     "wind": "Small Breeze",
-     "gust": 13,
-     "summary": "Mostly sunny, chance for showers at night."
-    },
-    {
-     "date": "2026-12-18",
-     "high": 45,
-     "low": 30,
-     "dayIcon": "mostly-sunny",
-     "nightIcon": "mostly-clear-night",
-     "wind": "Small Breeze",
-     "gust": 15,
-     "summary": "Mostly sunny."
-    },
-    {
-     "date": "2026-12-19",
-     "high": 45,
-     "low": 30,
-     "dayIcon": "clear-day",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Small Breeze",
-     "gust": 13,
-     "summary": "Sunny."
-    },
-    {
-     "date": "2026-12-20",
-     "high": 47,
-     "low": 35,
-     "dayIcon": "mostly-sunny",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Moderate Breeze",
-     "gust": 15,
-     "summary": "Mostly sunny."
-    }
-   ],
-   "week": "Rain early this week, followed by temperatures slightly above average.",
-   "normals": {
-    "high": 43,
-    "low": 29
-   },
-   "cpc": {
-    "temp": {
-     "prob": 40,
-     "cat": "above"
-    },
-    "precip": {
-     "prob": 33,
-     "cat": "near"
-    }
-   },
-   "releaseAt": "2026-12-14T10:33:21-05:00"
   }
  ]
 }
