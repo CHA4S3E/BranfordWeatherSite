@@ -904,17 +904,15 @@ function bwiApply(fam, data) {
   bw7SetText_(idx[P + 'overall:level'], F.levels[lv].toUpperCase());
   if (idx[P + 'overall:bar']) idx[P + 'overall:bar'].asShape().getFill().setSolidFill('#' + BWI_COL[lv]);
   for (var i = 0; i < 6; i++) {
-    if (idx[P + 'scale' + i]) idx[P + 'scale' + i].asShape().getFill().setSolidFill('#' + BWI_COL[i], i === lv ? 1 : 0.3);
-    var sl = idx[P + 'scalelab' + i]; if (sl) bw7SetText_(sl, F.levels[i]);
+    bwiStepFill_(idx[P + 'scale' + i], i, lv);
+    var sl = idx[P + 'scalelab' + i]; if (sl) bw7SetText_(sl, i ? F.levels[i] : ' ');
     if (sl) try { sl.asShape().getText().getTextStyle().setForegroundColor(i === lv ? '#FFFFFF' : BWI_MUTED).setBold(i === lv); } catch (e) { }
   }
-  bwiHeaders_(idx[P + 'overall:level'], F.levels);
   (data.rows || []).forEach(function (r, k) {
     var rl = Math.max(0, Math.min(5, +r.level || 0));
     for (var i = 0; i < 6; i++) {
       var seg = idx[P + 'row' + k + ':seg' + i]; if (!seg) continue;
-      var on = (rl > 0 && i <= rl) || (rl === 0 && i === 0);
-      seg.asShape().getFill().setSolidFill(on ? '#' + BWI_COL[i] : '#FFFFFF', on ? 1 : 0.12);
+      bwiStepFill_(seg, i, rl);
     }
     bw7SetText_(idx[P + 'row' + k + ':level'], F.levels[rl].toUpperCase(), rl === 0 ? BWI_MUTED : '#' + BWI_COL[rl]);
     if (typeof r.detail === 'string') bw7SetText_(idx[P + 'row' + k + ':detail'], r.detail || ' ');
@@ -927,28 +925,83 @@ function bwiApply(fam, data) {
   });
   PropertiesService.getDocumentProperties().setProperty('bwiconf:' + fam, data.conf || 'medium');
   bw7SetText_(idx[P + 'issued'], 'Issued ' + Utilities.formatDate(new Date(), BW7_TZ, 'M/d/yy · h:mm a'));
+  bwiLayout_(idx, P);
   bwxSkipParts_(idx);
   return { ok: true };
 }
 
-// the six level names over the Details table (untagged): the row of six untagged boxes on the graphic's slide whose
-// text is a level name from any impact scale, rewritten in this graphic's levels (left to right)
-function bwiHeaders_(anchor, levels) {
-  if (!anchor) return;
-  var names = {}; Object.keys(BWI_FAM).forEach(function (f) { BWI_FAM[f].levels.forEach(function (l) { names[l.toUpperCase()] = true; }); });
-  var rows = {};
+// one step of a level meter: every step up to the level in that level's color, the rest dim. Step 0 ("None") is not
+// drawn, so an empty meter means none
+function bwiStepFill_(el, i, lv) {
+  if (!el) return;
+  el.asShape().getFill().setSolidFill(i > 0 && i <= lv ? '#' + BWI_COL[lv] : '#FFFFFF', i === 0 ? 0 : i <= lv ? 1 : 0.14);
+}
+// the readable layout (same look, bigger text): sizes and places every piece of the impact graphic. Runs on each Apply,
+// always from the same numbers (pixels on the 1920-wide slide), so running it again changes nothing
+function bwiLayout_(idx, P) {
+  var anchor = idx[P + 'overall:level']; if (!anchor) return;
+  var sc = SlidesApp.getActivePresentation().getPageWidth() / 1920, names = {}, heads = {};
+  var put = function (el, x, y, w, h) { if (el) el.setLeft(x * sc).setTop(y * sc).setWidth(w * sc).setHeight(h * sc); };
+  var size = function (el, px, mid) {   // text height in slide pixels
+    if (!el) return;
+    try { el.asShape().getText().getTextStyle().setFontSize(Math.round(px * sc * 2) / 2); } catch (e) { }
+    if (mid !== undefined) try { el.asShape().setContentAlignment(mid ? SlidesApp.ContentAlignment.MIDDLE : SlidesApp.ContentAlignment.TOP); } catch (e) { }
+  };
+  var tag = function (el, k) { try { el.setDescription(P + k); } catch (e) { } idx[P + k] = el; };
+  // first time on a slide: find and tag the pieces that never had tags (column titles, section labels, row icons)
+  Object.keys(BWI_FAM).forEach(function (f) { BWI_FAM[f].levels.forEach(function (l) { names[l.toUpperCase()] = true; }); });
+  names.ELEVATED = names.SIGNIFICANT = true;   // Storm Threat's old scale, still printed on slides made before it changed
   anchor.getParentPage().getPageElements().forEach(function (el) {
     var d = ''; try { d = el.getDescription() || ''; } catch (e) { }
     if (d.indexOf('bw:') === 0) return;
+    if (el.getPageElementType() === SlidesApp.PageElementType.IMAGE) {
+      var ix = (el.getLeft() + el.getWidth() / 2) / sc, iy = (el.getTop() + el.getHeight() / 2) / sc;
+      if (ix > 640 && ix < 750 && el.getWidth() / sc < 130) for (var r = 0; r < 5; r++) {
+        var nm = idx[P + 'row' + r + ':name']; if (nm && iy > nm.getTop() / sc && iy < (nm.getTop() + nm.getHeight()) / sc) { tag(el, 'row' + r + ':icon'); break; }
+      }
+      return;
+    }
     var t = ''; try { t = el.asShape().getText().asString().trim().toUpperCase(); } catch (e) { return; }
-    if (!names[t]) return;
-    var y = Math.round(el.getTop() / 4); (rows[y] = rows[y] || []).push(el);
+    if (t === 'DETAILS') tag(el, 'col:details'); else if (t === 'WHAT TO EXPECT') tag(el, 'expect:label'); else if (t === 'CONFIDENCE') tag(el, 'conf:label');
+    else if (names[t]) { var y = Math.round(el.getTop() / sc / 10); (heads[y] = heads[y] || []).push(el); }
   });
-  Object.keys(rows).forEach(function (y) {
-    var r = rows[y]; if (r.length !== 6) return;
-    r.sort(function (a, b) { return a.getLeft() - b.getLeft(); });
-    r.forEach(function (el, i) { bw7SetText_(el, levels[i].toUpperCase()); });
+  Object.keys(heads).forEach(function (y) {
+    if (heads[y].length !== 6) return;
+    heads[y].sort(function (a, b) { return a.getLeft() - b.getLeft(); }).forEach(function (el, i) { tag(el, 'col:lv' + i); });
   });
+  // column titles: HAZARD, LEVEL, DETAILS (the six small level names over the bars are blanked)
+  for (var c = 0; c < 6; c++) if (idx[P + 'col:lv' + c]) bw7SetText_(idx[P + 'col:lv' + c], c ? ' ' : 'LEVEL');
+  put(idx[P + 'col:lv0'], 978, 200, 200, 56); size(idx[P + 'col:lv0'], 27);
+  if (idx[P + 'col:lv0']) try { idx[P + 'col:lv0'].asShape().getText().getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.START); } catch (e) { }
+  put(idx[P + 'col:details'], 1428, 200, 420, 56);
+  // left panel
+  for (var i = 1; i < 6; i++) {
+    var x = 80 + (i - 1) * 101.6;
+    put(idx[P + 'scale' + i], x, 432, 93.6, 24); put(idx[P + 'scalelab' + i], x - 6, 460, 105.6, 30); size(idx[P + 'scalelab' + i], 19);
+  }
+  put(idx[P + 'expect:label'], 80, 520, 500, 34); size(idx[P + 'expect:label'], 22);
+  var ex = idx[P + 'expect'];
+  if (ex) {   // as big as fits: 30 px, smaller only when there is a lot of text
+    var lines = function (px) { return bw7Txt_(ex).split('\n').reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length * px * 0.54 / 495)); }, 0); }, px = 30;
+    while (px > 21 && lines(px) * px * 1.37 > 350) px--;
+    put(ex, 80, 562, 505, 360); size(ex, px, false);
+  }
+  put(idx[P + 'conf:label'], 80, 940, 150, 38); size(idx[P + 'conf:label'], 20, true);
+  ['low', 'medium', 'high'].forEach(function (k, j) {
+    put(idx[P + 'confbox:' + k], 232 + j * 118, 940, 110, 38); put(idx[P + 'conf:' + k], 232 + j * 118, 940, 110, 38); size(idx[P + 'conf:' + k], 19, true);
+  });
+  // hazard rows: icon, name, 5-step meter, level and detail
+  for (var r2 = 0; r2 < 5; r2++) {
+    var R = P + 'row' + r2 + ':', n2 = idx[R + 'name']; if (!n2) continue;
+    var top = n2.getTop() / sc, h = n2.getHeight() / sc, cy = top + h / 2;
+    put(idx[R + 'icon'], 652, cy - 46, 92, 92);
+    put(n2, 756, top, 200, h); size(n2, 37, true);
+    for (var g = 1; g < 6; g++) put(idx[R + 'seg' + g], 978 + (g - 1) * 86, cy - 23, 78, 46);
+    var two = bw7Txt_(idx[R + 'detail'] || null).length * 27 * 0.54 > 405, y0 = cy - (two ? 64 : 46);
+    put(idx[R + 'level'], 1428, y0, 430, 52); size(idx[R + 'level'], 41, true);
+    put(idx[R + 'detail'], 1428, y0 + 52, 430, 76); size(idx[R + 'detail'], 27, false);
+  }
+  size(idx[P + 'issued'], 20);
 }
 
 // ---------------------------------------------------------------- heat / cold risk
