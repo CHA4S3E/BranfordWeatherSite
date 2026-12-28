@@ -2,6 +2,98 @@
  "version": 2,
  "forecasts": [
   {
+   "issued": "2026-12-27T23:00:40-05:00",
+   "start": "2026-12-28",
+   "days": [
+    {
+     "date": "2026-12-28",
+     "high": 50,
+     "low": 38,
+     "dayIcon": "rain",
+     "nightIcon": "rain",
+     "wind": "Strong Winds",
+     "gust": 56,
+     "summary": "Rain and Wind."
+    },
+    {
+     "date": "2026-12-29",
+     "high": 48,
+     "low": 32,
+     "dayIcon": "rain-day",
+     "nightIcon": "flurries-night",
+     "wind": "Moderate Winds",
+     "gust": 28,
+     "summary": "Chance of Rain early, then mostly sunny. Some snow possible at night."
+    },
+    {
+     "date": "2026-12-30",
+     "high": 43,
+     "low": 29,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 24,
+     "summary": "Mostly Sunny."
+    },
+    {
+     "date": "2026-12-31",
+     "high": 46,
+     "low": 30,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 17,
+     "summary": "Mostly Sunny."
+    },
+    {
+     "date": "2027-01-01",
+     "high": 45,
+     "low": 29,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Small Breeze",
+     "gust": 12,
+     "summary": "Mostly sunny."
+    },
+    {
+     "date": "2027-01-02",
+     "high": 43,
+     "low": 27,
+     "dayIcon": "mostly-sunny",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Small Breeze",
+     "gust": 16,
+     "summary": "Mostly sunny."
+    },
+    {
+     "date": "2027-01-03",
+     "high": 45,
+     "low": 27,
+     "dayIcon": "clear-day",
+     "nightIcon": "clear-night",
+     "wind": "Small Breeze",
+     "gust": 15,
+     "summary": "Sunny."
+    }
+   ],
+   "week": "Rain today, then a light snow chance in the mid-week, then clear as we kick off 2027!",
+   "normals": {
+    "high": 40,
+    "low": 25
+   },
+   "cpc": {
+    "temp": {
+     "cat": "above",
+     "prob": 60
+    },
+    "precip": {
+     "cat": "near",
+     "prob": 33
+    }
+   },
+   "releaseAt": "2026-12-28T08:00:00-05:00"
+  },
+  {
    "issued": "2026-12-24T18:13:12-05:00",
    "start": "2026-12-25",
    "days": [
@@ -92,98 +184,6 @@
     }
    },
    "releaseAt": "2026-12-25T08:00:00-05:00"
-  },
-  {
-   "issued": "2026-12-21T11:12:34-05:00",
-   "start": "2026-12-21",
-   "days": [
-    {
-     "date": "2026-12-21",
-     "high": 50,
-     "low": 30,
-     "dayIcon": "clear-day",
-     "nightIcon": "clear-night",
-     "wind": "Moderate Winds",
-     "gust": 29,
-     "summary": "Sunny."
-    },
-    {
-     "date": "2026-12-22",
-     "high": 46,
-     "low": 33,
-     "dayIcon": "clear-day",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Small Breeze",
-     "gust": 9,
-     "summary": "Sunny."
-    },
-    {
-     "date": "2026-12-23",
-     "high": 59,
-     "low": 54,
-     "dayIcon": "rain",
-     "nightIcon": "rain",
-     "wind": "Moderate Winds",
-     "gust": 35,
-     "summary": "Rain."
-    },
-    {
-     "date": "2026-12-24",
-     "high": 63,
-     "low": 41,
-     "dayIcon": "heavy-rain",
-     "nightIcon": "rain",
-     "wind": "Strong Winds",
-     "gust": 43,
-     "summary": "Rain and Windy."
-    },
-    {
-     "date": "2026-12-25",
-     "high": 48,
-     "low": 32,
-     "dayIcon": "rain",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Moderate Winds",
-     "gust": 26,
-     "summary": "Rain."
-    },
-    {
-     "date": "2026-12-26",
-     "high": 47,
-     "low": 34,
-     "dayIcon": "clear-day",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Moderate Breeze",
-     "gust": 21,
-     "summary": "Sunny."
-    },
-    {
-     "date": "2026-12-27",
-     "high": 48,
-     "low": 35,
-     "dayIcon": "partly-cloudy-day",
-     "nightIcon": "showers-night",
-     "wind": "Moderate Breeze",
-     "gust": 22,
-     "summary": "Partly cloudy with a chance of showers overnight."
-    }
-   ],
-   "week": "Our above average temperature stretch continues, watching early next week for a potential system.",
-   "normals": {
-    "high": 41,
-    "low": 27
-   },
-   "cpc": {
-    "temp": {
-     "prob": 60,
-     "cat": "above"
-    },
-    "precip": {
-     "cat": "above",
-     "prob": 33
-    }
-   },
-   "releaseAt": "2026-12-21T11:12:34-05:00"
   }
  ]
 }
