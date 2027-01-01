@@ -2,6 +2,98 @@
  "version": 2,
  "forecasts": [
   {
+   "issued": "2027-01-01T10:56:29-05:00",
+   "start": "2027-01-01",
+   "days": [
+    {
+     "date": "2027-01-01",
+     "high": 44,
+     "low": 30,
+     "dayIcon": "partly-cloudy-day",
+     "nightIcon": "mostly-cloudy-night",
+     "wind": "Calm Winds",
+     "gust": 7,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2027-01-02",
+     "high": 42,
+     "low": 24,
+     "dayIcon": "wintry-mix",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 18,
+     "summary": "Chance of Wintry mix early, then clearing up."
+    },
+    {
+     "date": "2027-01-03",
+     "high": 42,
+     "low": 25,
+     "dayIcon": "clear-day",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 20,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2027-01-04",
+     "high": 43,
+     "low": 26,
+     "dayIcon": "clear-day",
+     "nightIcon": "mostly-clear-night",
+     "wind": "Moderate Breeze",
+     "gust": 17,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2027-01-05",
+     "high": 43,
+     "low": 30,
+     "dayIcon": "clear-day",
+     "nightIcon": "partly-cloudy-night",
+     "wind": "Small Breeze",
+     "gust": 10,
+     "summary": "Sunny."
+    },
+    {
+     "date": "2027-01-06",
+     "high": 47,
+     "low": 35,
+     "dayIcon": "partly-cloudy-day",
+     "nightIcon": "rain-night",
+     "wind": "Small Breeze",
+     "gust": 9,
+     "summary": "Partly cloudy with rain possible at night."
+    },
+    {
+     "date": "2027-01-07",
+     "high": 49,
+     "low": 39,
+     "dayIcon": "rain-day",
+     "nightIcon": "showers-night",
+     "wind": "Small Breeze",
+     "gust": 10,
+     "summary": "Chance of rain."
+    }
+   ],
+   "week": "Some wintry mix possible this weekend, then becoming fairer with some rain chances later in the week.",
+   "normals": {
+    "high": 39,
+    "low": 24
+   },
+   "cpc": {
+    "temp": {
+     "prob": 70,
+     "cat": "above"
+    },
+    "precip": {
+     "prob": 33,
+     "cat": "above"
+    }
+   },
+   "releaseAt": "2027-01-01T10:56:29-05:00"
+  },
+  {
    "issued": "2026-12-27T23:01:54-05:00",
    "start": "2026-12-28",
    "days": [
@@ -92,98 +184,6 @@
     }
    },
    "releaseAt": "2026-12-28T08:00:00-05:00"
-  },
-  {
-   "issued": "2026-12-24T18:13:12-05:00",
-   "start": "2026-12-25",
-   "days": [
-    {
-     "date": "2026-12-25",
-     "high": 44,
-     "low": 28,
-     "dayIcon": "rain-day",
-     "nightIcon": "mostly-clear-night",
-     "wind": "Moderate Winds",
-     "gust": 30,
-     "summary": "Rain early, then becoming mostly clear at noght."
-    },
-    {
-     "date": "2026-12-26",
-     "high": 45,
-     "low": 35,
-     "dayIcon": "clear-day",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Moderate Breeze",
-     "gust": 23,
-     "summary": "Sunny."
-    },
-    {
-     "date": "2026-12-27",
-     "high": 50,
-     "low": 39,
-     "dayIcon": "mostly-cloudy-day",
-     "nightIcon": "rain",
-     "wind": "Moderate Winds",
-     "gust": 25,
-     "summary": "Partly sunny, with rain overnight."
-    },
-    {
-     "date": "2026-12-28",
-     "high": 48,
-     "low": 31,
-     "dayIcon": "rain",
-     "nightIcon": "rain",
-     "wind": "Moderate Winds",
-     "gust": 32,
-     "summary": "Rain likely, breezy."
-    },
-    {
-     "date": "2026-12-29",
-     "high": 44,
-     "low": 28,
-     "dayIcon": "mostly-sunny",
-     "nightIcon": "partly-cloudy-night",
-     "wind": "Moderate Breeze",
-     "gust": 17,
-     "summary": "Mostly Sunny."
-    },
-    {
-     "date": "2026-12-30",
-     "high": 41,
-     "low": 25,
-     "dayIcon": "mostly-sunny",
-     "nightIcon": "mostly-clear-night",
-     "wind": "Moderate Breeze",
-     "gust": 23,
-     "summary": "Mostly Sunny, watching for a potential system, stay tuned."
-    },
-    {
-     "date": "2026-12-31",
-     "high": 41,
-     "low": 24,
-     "dayIcon": "clear-day",
-     "nightIcon": "mostly-clear-night",
-     "wind": "Small Breeze",
-     "gust": 16,
-     "summary": "Sunny."
-    }
-   ],
-   "week": "Above average temperatures continue into next week, with precipitation chances continuing throughout the week.",
-   "normals": {
-    "high": 40,
-    "low": 26
-   },
-   "cpc": {
-    "temp": {
-     "cat": "near",
-     "prob": 33
-    },
-    "precip": {
-     "prob": 40,
-     "cat": "below"
-    }
-   },
-   "releaseAt": "2026-12-25T08:00:00-05:00"
   }
  ]
 }
